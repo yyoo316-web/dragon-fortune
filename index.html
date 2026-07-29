@@ -436,6 +436,7 @@ footer{margin-top:22px;text-align:center;font-size:10px;color:#6d6250;letter-spa
         <button class="pill-btn" id="betUp" aria-label="Increase bet">+</button>
         <button class="pill-btn small" id="autoBtn">AUTO</button>
         <button class="pill-btn small" id="muteBtn" aria-label="Toggle sound">🔊</button>
+        <button class="pill-btn small" id="rateBtn" aria-label="Rate this game">★</button>
       </div>
       <button class="spin-btn" id="spinBtn">Spin</button>
       <div class="status" id="status">20 lines · 4+ coins = HOLD &amp; SPIN</div>
@@ -448,7 +449,7 @@ footer{margin-top:22px;text-align:center;font-size:10px;color:#6d6250;letter-spa
   </details>
 
   <footer>
-    DRAGON FORTUNE DELUXE v4.1 · FREE-PLAY SOCIAL GAME<br>
+    DRAGON FORTUNE DELUXE v4.2 · FREE-PLAY SOCIAL GAME<br>
     Virtual credits only. No real-money wagering, prizes, or cash value. For adult entertainment.
   </footer>
 </div>
@@ -941,6 +942,143 @@ ui(0);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
+</script>
+
+<!-- ═══ First-run tutorial (v1.0.2) ═══ -->
+<style>
+#tut{position:fixed;inset:0;z-index:400;display:none}
+#tut.on{display:block}
+#tutHole{
+  position:absolute;border-radius:14px;
+  box-shadow:0 0 0 9999px rgba(4,2,8,.82), 0 0 0 2px var(--gold), 0 0 26px rgba(232,182,76,.55);
+  transition:all .28s cubic-bezier(.4,0,.2,1);pointer-events:none;
+}
+#tutCard{
+  position:absolute;left:50%;transform:translateX(-50%);
+  width:min(330px,calc(100vw - 32px));padding:16px 18px 14px;border-radius:16px;
+  background:linear-gradient(160deg,#2a0910,#4d0a13 55%,#2a0710);
+  border:1px solid rgba(232,182,76,.55);
+  box-shadow:0 0 0 3px #120405, 0 18px 44px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,233,168,.25);
+  transition:top .28s cubic-bezier(.4,0,.2,1);
+}
+#tutCard .step{
+  font-family:'Cinzel',serif;font-weight:900;font-size:10px;letter-spacing:.26em;
+  color:#b99a5e;text-transform:uppercase;margin-bottom:6px;
+}
+#tutCard h3{
+  font-family:'Cinzel Decorative',serif;font-weight:900;font-size:19px;line-height:1.2;
+  background:linear-gradient(180deg,#fff6d8,var(--gold-hi) 30%,var(--gold) 62%,#a4762a);
+  -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px;
+}
+#tutCard p{font-size:13px;line-height:1.65;color:#d8c9a6}
+#tutCard .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+#tutSkip{
+  background:none;border:none;cursor:pointer;padding:6px 2px;
+  font-family:'Marcellus',serif;font-size:12px;letter-spacing:.14em;color:#9c8a6a;
+}
+#tutSkip:active{color:var(--cream)}
+#tutNext{
+  font-family:'Cinzel',serif;font-weight:900;font-size:13px;letter-spacing:.18em;
+  color:#2b1a02;border:none;cursor:pointer;border-radius:999px;padding:10px 26px;
+  background:linear-gradient(180deg,#fff3c9,var(--gold) 45%,#c78a1e);
+  box-shadow:0 4px 0 #4a3208, 0 8px 18px rgba(0,0,0,.5);transition:.08s;
+}
+#tutNext:active{transform:translateY(3px);box-shadow:0 1px 0 #4a3208}
+#tutDots{display:flex;gap:6px}
+#tutDots i{width:6px;height:6px;border-radius:50%;background:rgba(232,182,76,.28)}
+#tutDots i.on{background:var(--gold);box-shadow:0 0 8px rgba(232,182,76,.8)}
+@media(prefers-reduced-motion:reduce){#tutHole,#tutCard{transition:none}}
+</style>
+
+<div id="tut" role="dialog" aria-modal="true" aria-label="How to play">
+  <div id="tutHole"></div>
+  <div id="tutCard">
+    <div class="step" id="tutStep">Step 1 of 3</div>
+    <h3 id="tutTitle"></h3>
+    <p id="tutBody"></p>
+    <div class="row">
+      <button id="tutSkip">SKIP</button>
+      <div id="tutDots"><i></i><i></i><i></i></div>
+      <button id="tutNext">NEXT</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var LS='dfd_', KEY=LS+'tutSeen', ID='com.lidia.dragonfortune';
+  var $=function(i){return document.getElementById(i)};
+
+  /* ---- Rate this game ---- */
+  var rate=$('rateBtn');
+  if(rate) rate.addEventListener('click',function(){
+    /* HTTPS Play Store link: verified Android App Link, so Android hands it
+       straight to the Play Store app. Opening in a new context keeps the game
+       running underneath instead of navigating the TWA out of scope. */
+    window.open('https://play.google.com/store/apps/details?id='+ID,'_blank','noopener');
+  });
+
+  /* ---- First-run tutorial ---- */
+  var STEPS=[
+    {sel:'.bet-row', title:'Set your bet',
+     body:'Tap \u2212 and + to change how much you stake on each spin. AUTO keeps spinning for you, and the speaker mutes the sound.'},
+    {sel:'#spinBtn', title:'Spin the reels',
+     body:'Wins pay across 20 fixed lines from the leftmost reel. Land 4 or more Fortune Coins anywhere to enter Hold & Spin.'},
+    {sel:'details.paytable', title:'Check the paytable',
+     body:'Open the paytable any time to see what each symbol pays. All credits are virtual \u2014 this game has no cash value.'}
+  ];
+  var tut=$('tut'), hole=$('tutHole'), card=$('tutCard'), dots=$('tutDots').children, idx=0;
+
+  function place(){
+    var el=document.querySelector(STEPS[idx].sel);
+    if(!el){ finish(); return; }
+    var r=el.getBoundingClientRect(), pad=8;
+    hole.style.top=(r.top-pad)+'px';
+    hole.style.left=(r.left-pad)+'px';
+    hole.style.width=(r.width+pad*2)+'px';
+    hole.style.height=(r.height+pad*2)+'px';
+    var below=r.bottom+18, ch=card.offsetHeight||190;
+    card.style.top=(below+ch < window.innerHeight-12 ? below : Math.max(12,r.top-ch-18))+'px';
+  }
+
+  function show(){
+    var s=STEPS[idx];
+    $('tutStep').textContent='Step '+(idx+1)+' of '+STEPS.length;
+    $('tutTitle').textContent=s.title;
+    $('tutBody').textContent=s.body;
+    $('tutNext').textContent = idx===STEPS.length-1 ? 'PLAY' : 'NEXT';
+    for(var i=0;i<dots.length;i++) dots[i].className = i===idx?'on':'';
+    var el=document.querySelector(s.sel);
+    if(el){
+      if(el.tagName==='DETAILS') el.open=true;
+      el.scrollIntoView({block:'center',behavior:'smooth'});
+    }
+    setTimeout(place,360);
+  }
+
+  function finish(){
+    tut.classList.remove('on');
+    try{ localStorage.setItem(KEY,'1'); }catch(e){}
+    window.removeEventListener('resize',place);
+    window.removeEventListener('scroll',place);
+  }
+
+  $('tutNext').addEventListener('click',function(){
+    if(idx<STEPS.length-1){ idx++; show(); } else finish();
+  });
+  $('tutSkip').addEventListener('click',finish);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&tut.classList.contains('on')) finish();
+  });
+
+  var seen=false;
+  try{ seen = localStorage.getItem(KEY)==='1'; }catch(e){ seen=true; }
+  if(!seen){
+    window.addEventListener('resize',place);
+    window.addEventListener('scroll',place,{passive:true});
+    setTimeout(function(){ tut.classList.add('on'); show(); },700);
+  }
+})();
 </script>
 </body>
 </html>
