@@ -31,7 +31,7 @@ jobs:
         run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android.keystore
 
       - name: Generate Android project from twa-manifest.json
-        run: bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+        run: bubblewrap update --manifest=./twa-manifest.json
 
       - name: Build and sign release
         env:
