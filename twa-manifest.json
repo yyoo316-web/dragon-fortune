@@ -20,8 +20,8 @@
     "path": "./android.keystore",
     "alias": "my-key-alias"
   },
-  "appVersionCode": 4,
-  "appVersion": "1.0.3.0",
+  "appVersionCode": 5,
+  "appVersion": "1.0.4.0",
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://yyoo316-web.github.io/dragon-fortune/manifest.json",
