@@ -32,5 +32,6 @@
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "minSdkVersion": 23,
+    "targetSdkVersion": 36,
   "orientation": "portrait"
 }
