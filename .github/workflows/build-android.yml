@@ -31,7 +31,7 @@ jobs:
         run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android.keystore
 
       - name: Generate Android project from twa-manifest.json
-        run: bubblewrap update --packageVersionCode 5 --packageVersion 1.0.4.0 --manifest=./twa-manifest.json
+        run: bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
 
       - name: Build and sign release
         env:
@@ -42,7 +42,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: dragon-fortune-1.0.3.0
+          name: dragon-fortune-aab
           path: |
             app-release-bundle.aab
             app-release-signed.apk
