@@ -1,0 +1,133 @@
+/* ═══════════════════════════════════════════════════════════════
+   Dragon Fortune Deluxe — v6 LIFT PATCH
+   목적: (1) 릴 창 확대  (2) 화면 밝기 상향
+   사용법: index.html <head>에서 game.css 바로 "다음" 줄에 추가
+     <link rel="stylesheet" href="css/game.css">
+     <link rel="stylesheet" href="css/v6-lift.css">   ← 이 줄
+   되돌리기: 위 한 줄만 삭제
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ───── 1. 가로 여백 회수 → 심볼이 실제로 커지는 유일한 방법 ───── */
+body{ padding:8px 4px 40px; }
+.stage{ width:calc(100vw - 8px); max-width:620px; }
+.machine{ padding:10px 8px; border-radius:18px; }
+.screen{ margin:14px 4px 12px; padding:5px; }
+.grid{ gap:4px; }
+.reel-frame{
+  left:-12px; top:-12px;
+  width:calc(100% + 24px); height:calc(100% + 24px);
+}
+/* 셀 높이: 뷰포트 세로에 반응. 심볼은 가로 넘침 방지 */
+:root{ --cellH:68px; }
+@media(max-width:480px){ :root{ --cellH:66px; } }
+@media(max-width:380px){ :root{ --cellH:60px; } }
+@media(max-height:700px){ :root{ --cellH:56px; } }
+.cell img{
+  width:calc(var(--cellH) * .92);
+  height:calc(var(--cellH) * .92);
+  max-width:90%;                 /* 셀보다 좁으면 가로에 맞춤 */
+  object-fit:contain;
+  filter:brightness(1.08) drop-shadow(0 3px 6px rgba(0,0,0,.6));
+}
+
+/* ───── 2. 세로 공간 회수 → 릴을 화면 위쪽으로 끌어올림 ───── */
+/* 브랜드: 부제·구분선 제거, 제목 축소 (약 40px 회수) */
+.brand{ margin-bottom:4px; }
+.brand h1{ font-size:clamp(20px,5vw,32px); }
+.brand .sub, .brand .rule{ display:none; }
+.brand .hanzi{ font-size:clamp(44px,12vw,76px); }
+
+/* 아이콘바 축소 */
+.topbar{ margin:-2px 0 6px; }
+.icon-btn{ width:32px; height:32px; font-size:15px; }
+
+/* XP바 축소 */
+.xp-wrap{ margin:0 2px 6px; font-size:10px; }
+.xp-bar{ height:6px; }
+
+/* next-unlock 은 momentum-card 와 내용이 중복 → 숨김 (약 34px 회수) */
+.next-unlock{ display:none; }
+
+/* 드래곤 파워: 준비됐을 때만 안내문 표시 (약 24px 회수) */
+.dragon-power{ padding:5px 9px 6px; margin:0 0 6px; }
+.dp-head{ font-size:9px; }
+.dp-head img{ width:18px; height:18px; }
+.dp-ready{ display:none; }
+.dragon-power.ready .dp-ready{ display:block; }
+
+/* 리텐션 독 축소 (약 16px 회수) */
+.retention-dock{ margin:-2px 0 6px; gap:6px; }
+.retention-btn{ min-height:40px; padding:5px 9px; gap:7px; }
+.retention-btn b{ font-size:12px; }
+
+/* 모멘텀 카드: 힌트 한 줄 제거 (약 20px 회수) */
+.momentum-card{ margin:-2px 0 6px; padding:7px 10px 8px; }
+#momentumHint{ display:none; }
+
+/* 잭팟: 3줄 → 1줄 4칩 (약 62px 회수) */
+.jackpots{ grid-template-columns:repeat(4,1fr); gap:4px; padding:6px; margin-bottom:8px; }
+.jp{ flex-direction:column; gap:1px; padding:5px 4px; align-items:center; }
+.jp.grand{ grid-column:auto; }
+.jp .tag{ min-width:0; font-size:8px; letter-spacing:.1em; padding:1px 6px; }
+.jp .amt{ flex:none; text-align:center; font-size:13px; }
+.jp.grand .amt{ font-size:15px; }
+.jp.major .amt, .jp.minor .amt, .jp.mini .amt{ font-size:12px; }
+
+/* nameplate: 릴 위 공간 절약 */
+.nameplate{ margin:-22px auto 8px; font-size:10px; padding:3px 18px; }
+
+/* ───── 3. 밝기 — 중복된 검정 비네팅 3겹 중 2겹 완화 ───── */
+/* 배경 오버레이 완화 */
+body{
+  background:
+    linear-gradient(180deg, rgba(14,7,24,.30), rgba(11,6,18,.52) 52%, rgba(8,4,13,.74)),
+    url("../assets/bg/tex0.webp") center top / cover no-repeat,
+    #120a1c;
+}
+body::before{ opacity:.14; }
+
+/* 스크린: 안쪽 검정 그림자 축소 + 뒤쪽 백라이트 추가 */
+.screen{
+  background:
+    radial-gradient(120% 80% at 50% 46%, rgba(255,206,128,.10), transparent 72%),
+    #0d1210;
+  box-shadow: inset 0 0 18px rgba(0,0,0,.55);
+  border-color:rgba(232,182,76,.55);
+}
+
+/* 릴: 배경 명도 8% → 약 20%, 위아래 inset 그림자 완화 */
+.reel{
+  background:
+    radial-gradient(110% 70% at 50% 45%, rgba(255,214,140,.09), transparent 70%),
+    linear-gradient(90deg,rgba(0,0,0,.22),transparent 14%,transparent 86%,rgba(0,0,0,.22)),
+    linear-gradient(180deg,#402a4a, #33203c 42%, #281831);
+  box-shadow: inset 0 6px 10px rgba(0,0,0,.28), inset 0 -6px 10px rgba(0,0,0,.28);
+  border-color:rgba(232,182,76,.38);
+}
+
+/* 릴 위아래 페이드: 26% .55 → 11% .30 (릴 면적의 52% → 22%만 덮음) */
+.reel::before, .reel::after{ height:11%; }
+.reel::before{ background:linear-gradient(180deg,rgba(0,0,0,.30),transparent); }
+.reel::after{ background:linear-gradient(0deg,rgba(0,0,0,.30),transparent); }
+
+/* 유리 반사 조금 더 또렷하게 */
+.glass{
+  background:linear-gradient(112deg,rgba(255,255,255,.14),transparent 22%,transparent 56%,rgba(255,255,255,.07) 68%,transparent 80%);
+}
+
+/* 셀 구분선 살짝 밝게 */
+.cell{ border-bottom:1px solid rgba(232,182,76,.18); }
+
+/* 당첨 시 나머지 심볼 암전 완화 (.38 → .60) — 포커스는 유지, 암전은 방지 */
+.grid.haswin .cell:not(.hl) img{ filter:brightness(.60) saturate(.72); }
+
+/* 당첨 셀 글로우 강화 */
+@keyframes cellGlow{
+  from{ background:rgba(232,182,76,.16); }
+  to{ background:rgba(232,182,76,.44); box-shadow:inset 0 0 24px rgba(255,225,140,.7); }
+}
+
+/* ───── 4. 하단 여백 정리 ───── */
+.control{ margin-top:10px; padding:10px 8px 12px; gap:8px; }
+.spin-btn{ padding:13px 58px 12px; }
+footer{ font-size:9px; }
