@@ -1,0 +1,82 @@
+/* Dragon Fortune Deluxe v6.0 — asset-first audio engine + procedural fallback
+   Main gameplay cues use pre-rendered WAV assets for consistent, low-latency sound.
+   Legacy synthesis helpers remain as subtle fallback/accent layers. */
+(function(){
+'use strict';
+const St=DF.state;
+let ac=null, master=null;
+const buffers=new Map();
+let preloadPromise=null;
+const FILES={
+  click:'assets/audio/ui_click.wav', spin:'assets/audio/spin_start.wav',
+  stop1:'assets/audio/reel_stop_1.wav', stop2:'assets/audio/reel_stop_2.wav', stop3:'assets/audio/reel_stop_3.wav',
+  stop4:'assets/audio/reel_stop_4.wav', stop5:'assets/audio/reel_stop_5.wav',
+  coin:'assets/audio/coin.wav', lose:'assets/audio/lose.wav', anticipation:'assets/audio/anticipation.wav',
+  small:'assets/audio/win_small.wav', big:'assets/audio/win_big.wav', mega:'assets/audio/win_mega.wav', epic:'assets/audio/win_epic.wav',
+  jackpot:'assets/audio/jackpot.wav', bonus:'assets/audio/bonus_trigger.wav', fs:'assets/audio/free_spins.wav', level:'assets/audio/level_up.wav',
+  dragonReady:'assets/audio/dragon_ready.wav', dragonRoar:'assets/audio/dragon_roar.wav', dragonFire:'assets/audio/dragon_fire.wav'
+};
+function init(){
+  if(ac)return ac;
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    master=ac.createGain();master.gain.value=St.settings.muted?0:St.settings.volume;master.connect(ac.destination);
+  }catch(e){ac=null}
+  return ac;
+}
+function resume(){const c=init();if(c&&c.state==='suspended')c.resume().catch(()=>{})}
+function applyVolume(){if(master)master.gain.value=St.settings.muted?0:St.settings.volume}
+const off=()=>St.settings.muted||St.settings.volume<=0;
+async function preload(){
+  if(preloadPromise)return preloadPromise;
+  preloadPromise=(async()=>{
+    const c=init();if(!c)return;
+    await Promise.all(Object.entries(FILES).map(async([name,url])=>{
+      try{const r=await fetch(url);if(!r.ok)throw new Error(r.status);buffers.set(name,await c.decodeAudioData(await r.arrayBuffer()))}catch(e){}
+    }));
+  })();
+  return preloadPromise;
+}
+function play(name,{volume=1,rate=1,delay=0}={}){
+  if(off())return false;const c=init();if(!c)return false;resume();
+  const b=buffers.get(name);if(!b)return false;
+  try{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=volume;
+    s.connect(g);g.connect(master);s.start(c.currentTime+Math.max(0,delay));return true}catch(e){return false}
+}
+/* lightweight synthesis kept for fallbacks and accents */
+function tone(f,d=.12,t='sine',v=.08,dl=0){if(off())return;try{const c=init();if(!c)return;const s=c.currentTime+dl,o=c.createOscillator(),g=c.createGain();
+  o.type=t;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(master);o.start(s);o.stop(s+d+.03)}catch(e){}}
+function sweep(f1,f2,d=.6,t='sawtooth',v=.06,dl=0){if(off())return;try{const c=init();if(!c)return;const s=c.currentTime+dl,o=c.createOscillator(),g=c.createGain();
+  o.type=t;o.frequency.setValueAtTime(f1,s);o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(master);o.start(s);o.stop(s+d+.05)}catch(e){}}
+function noise(d=.15,v=.05,dl=0,fq=900){if(off())return;try{const c=init();if(!c)return;const s=c.currentTime+dl,b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),dt=b.getChannelData(0);
+  for(let i=0;i<dt.length;i++)dt[i]=(Math.random()*2-1)*(1-i/dt.length);const src=c.createBufferSource();src.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=fq;
+  const g=c.createGain();g.gain.value=v;src.connect(f);f.connect(g);g.connect(master);src.start(s)}catch(e){}}
+function coinClink(dl=0,v=.09){if(!play('coin',{volume:Math.min(1,v/.09),delay:dl})){const f=1900+Math.random()*900;tone(f,.09,'triangle',v,dl);tone(f*1.51,.07,'triangle',v*.6,dl+.005)}}
+function coinShower(n,sp=1.4){for(let i=0;i<n;i++)coinClink(Math.random()*sp,.045+Math.random()*.04)}
+function leverSnd(){if(!play('spin',{volume:.92})){noise(.22,.12,0,430);sweep(180,70,.25,'sawtooth',.07)}}
+function stopSnd(i){if(!play('stop'+(i+1),{volume:.9})){noise(.09,.13,0,600+i*200);tone(300+i*140,.08,'square',.08);tone(85,.13,'sine',.15)}}
+function riser(d=1.1){if(!play('anticipation',{volume:.7,rate:Math.max(.75,Math.min(1.3,1.05/d))}))sweep(160,1400,d,'sawtooth',.07)}
+function winTune(big=false){if(!play(big?'big':'small',{volume:big?1:.86})){
+  const n=big?[523,659,784,1047,1319,1568,2093]:[523,659,784,1047];n.forEach((f,i)=>tone(f,.2,'triangle',.1,i*.09));coinShower(big?12:5,.9)}}
+function winTier(tier){
+  const name={small:'small',nice:'small',big:'big',mega:'mega',epic:'epic',bonus:'big',jackpot:'jackpot'}[tier]||'small';
+  const vol=tier==='small'?0.82:tier==='nice'?0.98:1;
+  if(!play(name,{volume:vol,rate:tier==='nice'?0.96:1}))winTune(['big','mega','epic','jackpot'].includes(tier));
+  if(tier==='nice'){coinShower(7,.55);sweep(720,1320,.34,'triangle',.025)}
+  if(tier==='bonus')coinShower(12,.85);
+}
+function jackpotTune(){if(!play('jackpot',{volume:1})){winTune(true);coinShower(20,1.8)}}
+function fsTune(){if(!play('fs',{volume:.96}))winTune(true)}
+function levelTune(){if(!play('level',{volume:.92}))winTune(false)}
+function loseSnd(){if(!play('lose',{volume:.7}))sweep(240,130,.4,'sawtooth',.045)}
+function click(){if(!play('click',{volume:.7}))tone(720,.06,'square',.06)}
+function bonusTrigger(){if(!play('bonus',{volume:1}))riser(.9)}
+function dragonReady(){if(!play('dragonReady',{volume:.92}))riser(.72)}
+function dragonRoar(){if(!play('dragonRoar',{volume:1})){noise(.7,.12,0,180);sweep(120,64,.75,'sawtooth',.08)}}
+function dragonFire(){if(!play('dragonFire',{volume:.86})){noise(.55,.1,0,1200);sweep(900,260,.48,'sawtooth',.05)}}
+function haptic(pattern){if(!St.settings.haptics)return;try{if(navigator.vibrate)navigator.vibrate(pattern)}catch(e){}}
+['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{init();resume();preload()},{once:true,passive:true}));
+/* preload eagerly when possible; playback still requires a gesture on some browsers */
+preload();
+DF.audio={init,resume,preload,applyVolume,play,tone,sweep,noise,coinClink,coinShower,leverSnd,stopSnd,riser,winTune,winTier,jackpotTune,fsTune,levelTune,loseSnd,click,bonusTrigger,dragonReady,dragonRoar,dragonFire,haptic};
+})();
