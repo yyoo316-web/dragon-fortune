@@ -538,3 +538,23 @@ html:not([data-df-theme]) .bonus-stage,
 .gem-layer i{ mix-blend-mode:normal; }
 /* 릴이 도는 동안엔 보석 레이어를 합성 대상에서 완전히 제외 */
 .screen.spinning .gem-layer{ display:none; }
+
+/* ═══════════════════════════════════════════════════════════════
+   BONUS WIN 제목이 안 읽히는 문제
+   원인 둘. (1) bonus 등급만 전용 오버레이 배경이 없어 기본 배경의
+   rgba(120,24,21,.58) 붉은 구간 위에 글자가 얹힌다. (2) 그라디언트
+   텍스트는 제목 전체에 한 번 걸리므로 "GRAND JACKPOT" 처럼 줄바꿈되는
+   제목은 아래 줄이 통째로 어두운 구간에 들어간다.
+   → 아트 없는 등급은 그라디언트를 버리고 단색으로 간다. 줄 수와
+     무관하게 대비가 일정해진다.
+   ═══════════════════════════════════════════════════════════════ */
+.overlay.bonus{
+  background:radial-gradient(circle at 50% 42%,
+    rgba(232,182,76,.20), rgba(28,14,10,.86) 46%, rgba(0,0,0,.97));
+}
+.bonus .bw-title, .nice .bw-title{
+  background:none; -webkit-background-clip:initial; background-clip:initial;
+  color:#ffeaba;
+  filter:none;
+  text-shadow:0 3px 0 #2a1a04, 0 0 24px rgba(255,196,74,.6), 0 2px 10px rgba(0,0,0,.95);
+}
