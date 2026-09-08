@@ -455,3 +455,86 @@ html:not([data-df-theme]) .bonus-stage,
   background:radial-gradient(circle at 50% 14%, rgba(255,213,96,.26), transparent 34%),
              radial-gradient(circle at 50% 58%, rgba(52,44,32,.55), rgba(4,4,4,.96) 72%);
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   오버레이 제목 가독성 수정
+   문제 1: 그라디언트 텍스트의 하단 정지점(#8b5c16 / #8c190d)이
+           어두운 배경에 묻혀 글자 아랫부분이 안 읽힌다.
+   문제 2: 아트가 없는 등급(bonus/nice)은 기본 .bw-title 이 13vw 라
+           "FREE SPINS TOTAL" 같은 긴 제목이 3줄로 접히고,
+           그라디언트가 3줄 전체에 한 번 걸려 2·3행이 통째로 어두워진다.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 하단 정지점을 밝은 금색으로 끌어올린다 */
+.bw-title{
+  background:linear-gradient(180deg,#fffbe9 4%,#ffe8a2 26%,#f7cd65 56%,#d9a23a 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 4px 0 #3d2a08) drop-shadow(0 0 30px rgba(232,182,76,.85));
+}
+/* 아트 없는 등급은 글자를 줄여 2줄 안에 들어오게 한다 */
+.bonus .bw-title, .nice .bw-title{
+  font-size:clamp(30px,8vw,62px); line-height:1.02; letter-spacing:.03em;
+}
+.bonus .bw-title{
+  filter:drop-shadow(0 3px 0 #3d2a08) drop-shadow(0 0 26px rgba(232,182,76,.8));
+}
+/* 어느 등급이든 부제·금액은 확실히 밝게 */
+.bw-sub{ color:#ffe6ae; text-shadow:0 2px 7px #000, 0 0 14px rgba(255,181,61,.4); }
+.bw-amt{ color:#fff4bd; text-shadow:0 0 20px rgba(255,206,86,.9), 0 3px 0 #4a2206; }
+
+/* AWAKENING — 하단이 검붉게 죽던 구간을 밝은 주황금색으로 */
+.dragon-awaken-title{
+  background:linear-gradient(180deg,#fffbe0 6%,#ffdf95 38%,#ffb44a 70%,#ef8a24 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 3px 0 #4a1206) drop-shadow(0 0 24px rgba(255,140,40,.95));
+}
+.dragon-awaken-kicker{ color:#ffd977; }
+.dragon-awaken-sub{ color:#f0d9a6; text-shadow:0 1px 5px #000; }
+/* 글자가 앉을 자리를 조금 더 어둡게 눌러 대비를 확보 */
+.dragon-awaken{
+  background:radial-gradient(circle at 50% 45%,
+    rgba(150,44,16,.38), rgba(6,3,2,.88) 52%, rgba(0,0,0,.95));
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   당첨 아트가 화면 밖으로 잘리는 문제
+   .overlay.jackpot/.epic 의 아트는 98vw 인데, 여기에 s11ArtEnter 의
+   scale(1.07) 과 s11ArtGlow 의 scale(1.018) 이 겹쳐 화면 폭을 넘는다.
+   기준 폭을 줄여 확대 구간까지 화면 안에 들어오게 한다.
+   ═══════════════════════════════════════════════════════════════ */
+.bw-art{ width:min(88vw,700px); }
+.overlay.big .bw-art{ width:min(84vw,640px); }
+.overlay.mega .bw-art{ width:min(87vw,680px); }
+.overlay.epic .bw-art{ width:min(89vw,720px); }
+.overlay.jackpot .bw-art{ width:min(89vw,720px); }
+/* 등장 애니메이션의 오버슈트를 완화 (1.07 → 1.03) */
+@keyframes s11ArtEnter{
+  0%   { opacity:0; transform:scale(.52) translateY(24px); filter:brightness(2.1) blur(4px); }
+  58%  { opacity:1; transform:scale(1.03) translateY(-4px); filter:brightness(1.22) blur(0); }
+  100% { transform:scale(1) translateY(0); filter:brightness(1); }
+}
+@keyframes s11ArtGlow{
+  from{ transform:scale(1);     filter:brightness(1) saturate(1.03); }
+  to  { transform:scale(1.012); filter:brightness(1.08) saturate(1.10); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   릴이 툭툭 끊기는 문제
+   원인 1: .strip.blur 의 filter:blur() — 움직이는 큰 요소에 필터를 걸면
+           매 프레임 재래스터라이즈가 일어나 GPU 합성 경로에서 벗어난다.
+   원인 2: 보석 반짝임의 mix-blend-mode:screen — 블렌드 모드는 배경을
+           매 프레임 다시 합성하게 만든다. 배경(릴)이 움직이는 동안엔
+           .screen 전체가 순수 합성 경로를 잃는다.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 모션 블러 대신 밝기·채도만 낮춘다 (필터 미사용 → 합성 유지) */
+.strip.blur{ filter:none !important; }
+.strip.blur .cell img{ opacity:.9; }
+@media (hover:hover) and (pointer:fine){
+  .strip.blur .cell img{ opacity:.86; }
+}
+
+/* 블렌드 모드를 걷어내고 일반 합성으로 */
+.gem-layer i{ mix-blend-mode:normal; }
+/* 릴이 도는 동안엔 보석 레이어를 합성 대상에서 완전히 제외 */
+.screen.spinning .gem-layer{ display:none; }
