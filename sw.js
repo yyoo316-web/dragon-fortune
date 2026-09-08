@@ -1,6 +1,6 @@
 /* Dragon Fortune Deluxe — service worker
    Bump CACHE when any precached asset changes to force an update. */
-const CACHE = 'dfd-v6-2-0-obsidian';
+const CACHE = 'dfd-v6-2-2-smooth';
 
 const ASSETS = [
   './',
