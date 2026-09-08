@@ -144,14 +144,16 @@ function spinReel(r,finalCol,delay,dur){
     const strip=strips[r],h=cellH();
     /* Touch devices composite far fewer layers than desktop, so keep the filler strip short. */
     const lean=window.matchMedia&&window.matchMedia('(hover:none)').matches;
-    const base=St.settings.turbo?7:13, step=St.settings.turbo?2:3;
-    const fillerCount=lean?Math.round(base*0.55)+r*Math.max(1,step-1):base+r*step;
+    const base=St.settings.turbo?6:10, step=St.settings.turbo?1:2;
+    const fillerCount=lean?Math.round(base*0.6)+r*Math.max(1,step-1):base+r*step;
     const fillers=Array.from({length:fillerCount},randKey);
     const seq=[...visible[r],...fillers,...finalCol];
     strip.style.transition='none';strip.style.transform='translateY(0)';
     strip.innerHTML=seq.map(cellHTML).join('');
-    void strip.offsetHeight;
-    setTimeout(()=>{
+    /* void offsetHeight forced a synchronous layout for every reel on every spin.
+       Starting inside rAF lets the browser commit the reset and the animation on
+       consecutive frames instead, which is what removes the hitch at spin start. */
+    const begin=()=>{
       strip.classList.add('blur');
       strip.style.transition=`transform ${dur}ms cubic-bezier(.12,.72,.18,1)`;
       strip.style.transform=`translateY(${-(seq.length-C.ROWS)*h}px)`;
@@ -169,13 +171,16 @@ function spinReel(r,finalCol,delay,dur){
       strip.addEventListener('transitionend',end);
       strip.addEventListener('transitioncancel',end);
       setTimeout(end,dur+450); /* watchdog: never lock the game */
-    },delay);
+    };
+    setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(begin)),delay);
   });
 }
 
 async function animate(g,plan=buildSpinPlan(g)){
   const T=timing();
   clearAnticipation();
+  const scr=document.querySelector('.screen');
+  if(scr)scr.classList.add('spinning');
   const stages=(plan&&plan.stages)||[];
   const live=St.settings.turbo?[]:stages;
 
@@ -202,6 +207,7 @@ async function animate(g,plan=buildSpinPlan(g)){
     return spinReel(r,g[r],r*T.delay,duration);
   }));
   clearAnticipation();
+  if(scr)scr.classList.remove('spinning');
   return plan;
 }
 

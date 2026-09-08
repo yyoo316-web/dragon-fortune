@@ -4,6 +4,7 @@
 const C=DF.CFG, St=DF.state, U=DF.ui, A=DF.audio, E=DF.engine;
 const $=U.$;
 let spinning=false, auto=false;
+let lastWinX=0;   /* 마지막 스핀의 배당 배수 — 오토 스핀 간격을 여기에 맞춘다 */
 const fs={active:false, remaining:0, total:0};
 
 /* ─── Progressive jackpots: advance on paid spins, never while the app idles ─── */
@@ -95,7 +96,7 @@ async function startFreeSpins(){
 /* ─── One spin ─── */
 async function spinOnce(isFree=false,opts={}){
   const tutorial=!!opts.tutorial;
-  E.clearBoardFx();E.setLastLines([]);
+  E.clearBoardFx();E.setLastLines([]);lastWinX=0;
   const bet=U.bet();
   if(!isFree&&!tutorial){
     St.coins-=bet;
@@ -154,7 +155,7 @@ async function spinOnce(isFree=false,opts={}){
     St.stats.totalWon+=lineWin;
     if(lineWin>St.stats.biggestWin)St.stats.biggestWin=lineWin;
     DF.save();
-    const x=lineWin/bet;
+    const x=lineWin/bet;lastWinX=x;
     DF.ach.check('win',{mult:x});
     if(!isFree&&!tutorial&&DF.retention){DF.retention.event('win');if(x>=2)DF.retention.event('good_win')}
     const label=await presentLineWin(lineWin,bet);
@@ -213,7 +214,17 @@ async function spin(){
       if(!(DF.retention&&DF.retention.rescueLowBalance&&DF.retention.rescueLowBalance()))U.toast('Low on credits — open the coin shop for options');
     }
     if(auto&&!fs.active&&!tutorial){
-      if(St.coins>=U.bet())setTimeout(spin,E.timing().autoGap);
+      if(St.coins>=U.bet()){
+        /* A fixed gap meant a win vanished before it could be read. Hold longer
+           the bigger the win; turbo keeps every pause short. */
+        const T=E.timing(), t=St.settings.turbo?0.45:1;
+        const extra = lastWinX<=0 ? 0
+                    : lastWinX<1  ? 520
+                    : lastWinX<3  ? 820
+                    : lastWinX<8  ? 1200
+                    :               1600;
+        setTimeout(spin, T.autoGap + Math.round(extra*t));
+      }
       else{auto=false;$('autoBtn').classList.remove('on')}
     }
   }

@@ -170,8 +170,9 @@ function runBonus(seedCount){
             if(A.dragonRoar)A.dragonRoar();
             A.haptic([60,50,60,50,90]);
           }
-          U.$('hnsLocked').textContent=cells.filter(Boolean).length;
-          U.$('hnsTotal').textContent=U.fmtM(currentTotal());
+          /* Refresh every readout, not just the two counters: the Grand progress bar,
+             the pressure state and the last-cell roar all key off the locked count. */
+          meters();
         }else{
           el.classList.remove('final-tease');
           el.className='hns-cell';el.innerHTML='';
