@@ -1,0 +1,27 @@
+name: Web media cache hotfix validation
+on:
+  push:
+    branches: [hotfix/2.0.0-media-cache]
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit, cache and saved-progress migration tests
+        run: |
+          node --test validation/tests/*.cjs validation/cache.test.cjs
+          node validation/audit.cjs ../js/save.js
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Mobile browser regression
+        run: node validation/browser-smoke.cjs
+      - name: Existing stale cache upgrade regression
+        run: node validation/stale-media.cjs

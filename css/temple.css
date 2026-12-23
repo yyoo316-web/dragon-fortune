@@ -14,7 +14,7 @@ body{
 .temple-hero{
   position:relative;isolation:isolate;height:118px;flex:none;
   overflow:hidden;border:1px solid #967a4a;border-radius:13px;
-  background:#10271d url('../assets/bg/imperial-temple.webp') 50% 48%/cover no-repeat;
+  background:#10271d url('../assets/bg/imperial-temple.webp?v=2.0.0-cache1') 50% 48%/cover no-repeat;
   box-shadow:0 5px 18px #0007,inset 0 0 0 2px #100f0a;
 }
 .temple-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 10%,#060c0888 52%,#060c08b3),linear-gradient(0deg,#060c08bb,transparent 55%);pointer-events:none;z-index:-1}

@@ -364,6 +364,6 @@ if(DF.retention)DF.retention.boot();
 $('footVer').textContent='DRAGON FORTUNE DELUXE v'+C.VERSION+' · FREE-PLAY SOCIAL GAME';
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 }
 })();

@@ -7,7 +7,7 @@
 /* Existing win artwork remains. A small, original gold dragon emblem is reserved for major confirmed wins. */
 #bwOverlay.epic .bw-box::before,#bwOverlay.jackpot .bw-box::before{
   content:"";display:block;width:clamp(46px,15vw,92px);aspect-ratio:1;
-  margin:0 auto 5px;background:url('../assets/symbols/dragon.webp') center/contain no-repeat;
+  margin:0 auto 5px;background:url('../assets/symbols/dragon.webp?v=2.0.0-cache1') center/contain no-repeat;
   filter:drop-shadow(0 0 8px #d9a94b);animation:royalDragonEntry .6s ease-out both;
 }
 @keyframes royalDragonEntry{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}

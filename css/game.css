@@ -25,7 +25,7 @@ body{
   user-select:none;-webkit-user-select:none;overscroll-behavior:none;
   background:
     linear-gradient(180deg, rgba(12,6,20,.45), rgba(10,5,16,.72) 52%, rgba(6,3,10,.9)),
-    url("../assets/bg/tex0.webp") center top / cover no-repeat,
+    url("../assets/bg/tex0.webp?v=2.0.0-cache1") center top / cover no-repeat,
     #0a0612;
   min-height:100vh;display:flex;flex-direction:column;align-items:center;
   padding:16px 10px 56px;overflow-x:hidden;
@@ -816,7 +816,7 @@ body{
     radial-gradient(circle at 16% 18%, rgba(255,92,46,.18), transparent 33%),
     radial-gradient(circle at 84% 14%, rgba(255,177,74,.16), transparent 28%),
     linear-gradient(180deg, rgba(42,10,8,.24) 0%, rgba(25,7,8,.36) 24%, rgba(14,5,8,.72) 55%, rgba(8,3,5,.96) 100%),
-    url("../assets/bg/tex0.webp") center top / cover no-repeat,
+    url("../assets/bg/tex0.webp?v=2.0.0-cache1") center top / cover no-repeat,
     #13070a;
 }
 body::before{
@@ -925,7 +925,7 @@ body{
   background:
     radial-gradient(circle at 50% -4%, rgba(255,229,139,.20), transparent 26%),
     linear-gradient(180deg, rgba(20,5,5,.10), rgba(8,2,4,.44) 34%, rgba(4,2,4,.82) 100%),
-    url("../assets/bg/tex0.webp") center top / cover no-repeat,
+    url("../assets/bg/tex0.webp?v=2.0.0-cache1") center top / cover no-repeat,
     #120406;
 }
 body::before{

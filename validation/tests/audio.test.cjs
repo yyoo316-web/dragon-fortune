@@ -17,10 +17,10 @@ function setup(settings={}){
   return {ctx,events,docEvents,starts,requests,gains,compressors,settings:ctx.DF.state.settings,a:ctx.DF.audio};
 }
 test('music defaults silent, only loads after opt-in and gesture',async()=>{
-  const r=setup();await r.a.preload();assert.ok(!r.requests.some(x=>x.endsWith('temple_music.wav')));
+  const r=setup();await r.a.preload();assert.ok(!r.requests.some(x=>x.endsWith('temple_music.wav?v=2.0.0-cache1')));
   r.events.pointerdown();await tick();assert.equal(r.starts.length,0);
   r.settings.musicEnabled=true;r.a.applyVolume();await tick();
-  assert.equal(r.starts.length,1);assert.equal(r.starts[0].loop,true);assert.ok(r.starts[0].buffer.endsWith('temple_music.wav'));
+  assert.equal(r.starts.length,1);assert.equal(r.starts[0].loop,true);assert.ok(r.starts[0].buffer.endsWith('temple_music.wav?v=2.0.0-cache1'));
   const old=r.gains[0].gain.value;r.settings.musicVolume=.1;r.a.applyVolume();await tick();
   assert.equal(r.starts.length,1);assert.equal(r.gains[0].gain.value,old);assert.ok(r.gains[1].gain.value<.1);
 });
@@ -45,4 +45,9 @@ test('music and effects are routed through the same peak control bus',async()=>{
   assert.equal(r.gains[1].output,r.compressors[0]);
   assert.equal(r.compressors[0].threshold.value,-9);
   assert.equal(r.compressors[0].ratio.value,4);
+});
+
+test('all requested WAV files use the immutable hotfix URL, never a stale unversioned key',async()=>{
+ const r=setup({musicEnabled:true});await r.a.preload();r.events.pointerdown();await tick();
+ assert.ok(r.requests.length>=20);assert.ok(r.requests.every(x=>x.endsWith('.wav?v=2.0.0-cache1')));
 });
