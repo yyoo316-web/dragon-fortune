@@ -19,9 +19,9 @@ DF.CFG={
   ANALYTICS_PROFILE:'FUNNEL_S07',
   ENGAGEMENT_PROFILE:'MOMENTUM_S08',
   IMG:{
-    dragon:A+'dragon.webp',lion:A+'lion.webp',turtle:A+'turtle.webp',
-    koi:A+'koi.webp',lotus:A+'lotus.webp',ingot:A+'ingot.webp',
-    coin:A+'coin.webp',A:A+'A.webp',K:A+'K.webp',Q:A+'Q.webp',J:A+'J.webp',T:A+'T.webp'
+    dragon:A+'dragon.webp?v=2.0.0-cache1',lion:A+'lion.webp?v=2.0.0-cache1',turtle:A+'turtle.webp?v=2.0.0-cache1',
+    koi:A+'koi.webp?v=2.0.0-cache1',lotus:A+'lotus.webp?v=2.0.0-cache1',ingot:A+'ingot.webp?v=2.0.0-cache1',
+    coin:A+'coin.webp?v=2.0.0-cache1',A:A+'A.webp?v=2.0.0-cache1',K:A+'K.webp?v=2.0.0-cache1',Q:A+'Q.webp?v=2.0.0-cache1',J:A+'J.webp?v=2.0.0-cache1',T:A+'T.webp?v=2.0.0-cache1'
   },
   SYM:{
     DRAGON:{img:'dragon',name:'Golden Dragon'},

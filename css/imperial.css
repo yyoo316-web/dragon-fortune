@@ -17,7 +17,7 @@ body{
   color:var(--imperial-cream);
   background:radial-gradient(ellipse at 50% 3%,rgba(31,104,77,.35),transparent 48%),
     linear-gradient(180deg,rgba(6,21,16,.80),rgba(5,15,12,.95)),
-    url("../assets/bg/tex0.webp") center top / cover no-repeat,#071410;
+    url("../assets/bg/tex0.webp?v=2.0.0-cache1") center top / cover no-repeat,#071410;
   padding:12px 10px 22px; min-height:100dvh;
 }
 body::before{opacity:.035}
@@ -31,7 +31,7 @@ body::after,.stage::before{animation:none;background:none}
   content:"";grid-row:1 / span 2;align-self:center;width:48px;height:48px;
   background:radial-gradient(circle,#29523e 12%,#112b21 61%,#0b1712 63%);
   border:1px solid #c6a053;border-radius:50%;
-  background-image:url("../assets/symbols/dragon.webp"),radial-gradient(circle,#29523e 12%,#112b21 61%,#0b1712 63%);
+  background-image:url("../assets/symbols/dragon.webp?v=2.0.0-cache1"),radial-gradient(circle,#29523e 12%,#112b21 61%,#0b1712 63%);
   background-size:91%,100%;background-repeat:no-repeat;background-position:center;
   box-shadow:0 3px 10px #0006,inset 0 0 0 2px #101c13;
 }

@@ -24,10 +24,10 @@ function nextAch(){const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true
   el.classList.add('show');A.levelTune?A.levelTune():A.winTune(false);A.haptic([30,40,30]);DF.fx.burst(18,innerWidth/2,70);setTimeout(()=>{el.classList.remove('show');setTimeout(nextAch,450)},2600)}
 function floatWin(n,tier='win'){const d=document.createElement('div');d.className='float-win '+tier;d.textContent='+'+fmtCoins(n);document.querySelector('.control').appendChild(d);setTimeout(()=>d.remove(),tier==='return'?1050:1500)}
 const WIN_ART={
-  big:'assets/wins/big-win.webp',
-  mega:'assets/wins/mega-win.webp',
-  epic:'assets/wins/epic-win.webp',
-  jackpot:'assets/wins/jackpot.webp'
+  big:'assets/wins/big-win.webp?v=2.0.0-cache1',
+  mega:'assets/wins/mega-win.webp?v=2.0.0-cache1',
+  epic:'assets/wins/epic-win.webp?v=2.0.0-cache1',
+  jackpot:'assets/wins/jackpot.webp?v=2.0.0-cache1'
 };
 const WIN_TIER={
   nice:{title:'NICE WIN',sub:'FORTUNE FAVORS YOU',duration:2600,particles:34,haptic:[24,30,35]},

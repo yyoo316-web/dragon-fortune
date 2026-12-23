@@ -8,13 +8,13 @@ let ac=null, master=null, musicGain=null, musicSource=null, reelSource=null, mus
 const buffers=new Map();
 let preloadPromise=null;
 const FILES={
-  click:'assets/audio/ui_click.wav', spin:'assets/audio/spin_start.wav', reel:'assets/audio/reel_motion.wav',
-  stop1:'assets/audio/reel_stop_1.wav', stop2:'assets/audio/reel_stop_2.wav', stop3:'assets/audio/reel_stop_3.wav',
-  stop4:'assets/audio/reel_stop_4.wav', stop5:'assets/audio/reel_stop_5.wav',
-  coin:'assets/audio/coin.wav', lose:'assets/audio/lose.wav', anticipation:'assets/audio/anticipation.wav',
-  small:'assets/audio/win_small.wav', big:'assets/audio/win_big.wav', mega:'assets/audio/win_mega.wav', epic:'assets/audio/win_epic.wav',
-  jackpot:'assets/audio/jackpot.wav', bonus:'assets/audio/bonus_trigger.wav', fs:'assets/audio/free_spins.wav', level:'assets/audio/level_up.wav',
-  dragonReady:'assets/audio/dragon_ready.wav', dragonRoar:'assets/audio/dragon_roar.wav', dragonFire:'assets/audio/dragon_fire.wav'
+  click:'assets/audio/ui_click.wav?v=2.0.0-cache1', spin:'assets/audio/spin_start.wav?v=2.0.0-cache1', reel:'assets/audio/reel_motion.wav?v=2.0.0-cache1',
+  stop1:'assets/audio/reel_stop_1.wav?v=2.0.0-cache1', stop2:'assets/audio/reel_stop_2.wav?v=2.0.0-cache1', stop3:'assets/audio/reel_stop_3.wav?v=2.0.0-cache1',
+  stop4:'assets/audio/reel_stop_4.wav?v=2.0.0-cache1', stop5:'assets/audio/reel_stop_5.wav?v=2.0.0-cache1',
+  coin:'assets/audio/coin.wav?v=2.0.0-cache1', lose:'assets/audio/lose.wav?v=2.0.0-cache1', anticipation:'assets/audio/anticipation.wav?v=2.0.0-cache1',
+  small:'assets/audio/win_small.wav?v=2.0.0-cache1', big:'assets/audio/win_big.wav?v=2.0.0-cache1', mega:'assets/audio/win_mega.wav?v=2.0.0-cache1', epic:'assets/audio/win_epic.wav?v=2.0.0-cache1',
+  jackpot:'assets/audio/jackpot.wav?v=2.0.0-cache1', bonus:'assets/audio/bonus_trigger.wav?v=2.0.0-cache1', fs:'assets/audio/free_spins.wav?v=2.0.0-cache1', level:'assets/audio/level_up.wav?v=2.0.0-cache1',
+  dragonReady:'assets/audio/dragon_ready.wav?v=2.0.0-cache1', dragonRoar:'assets/audio/dragon_roar.wav?v=2.0.0-cache1', dragonFire:'assets/audio/dragon_fire.wav?v=2.0.0-cache1'
 };
 function init(){
   if(ac)return ac;
@@ -45,7 +45,7 @@ async function syncMusic(){
   if(musicSource)return;
   try{
     if(!musicBuffer){
-      if(!musicLoad)musicLoad=(async()=>{const r=await fetch('assets/audio/temple_music.wav');if(!r.ok)throw Error(r.status);return c.decodeAudioData(await r.arrayBuffer())})();
+      if(!musicLoad)musicLoad=(async()=>{const r=await fetch('assets/audio/temple_music.wav?v=2.0.0-cache1');if(!r.ok)throw Error(r.status);return c.decodeAudioData(await r.arrayBuffer())})();
       try{musicBuffer=await musicLoad}finally{musicLoad=null}
     }
     if(!wantsMusic()||musicSource)return;

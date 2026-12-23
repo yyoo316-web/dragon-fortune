@@ -1,7 +1,7 @@
 /* Royal Temple: original brush-display typography, centered primary control. */
 @font-face{
   font-family:"Temple Brush";
-  src:url("../assets/fonts/TradeWinds-Regular.ttf") format("truetype");
+  src:url("../assets/fonts/TradeWinds-Regular.ttf?v=2.0.0-cache1") format("truetype");
   font-style:normal;font-weight:400;font-display:swap;
 }
 :root{--temple-display:"Temple Brush",Georgia,serif}

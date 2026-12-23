@@ -85,7 +85,7 @@ body{ padding:8px 4px 40px; }
 body{
   background:
     linear-gradient(180deg, rgba(14,7,24,.30), rgba(11,6,18,.52) 52%, rgba(8,4,13,.74)),
-    url("../assets/bg/tex0.webp") center top / cover no-repeat,
+    url("../assets/bg/tex0.webp?v=2.0.0-cache1") center top / cover no-repeat,
     #120a1c;
 }
 body::before{ opacity:.14; }
