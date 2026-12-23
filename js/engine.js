@@ -155,7 +155,7 @@ function spinReel(r,finalCol,delay,dur){
        consecutive frames instead, which is what removes the hitch at spin start. */
     const begin=()=>{
       strip.classList.add('blur');
-      strip.style.transition=`transform ${dur}ms cubic-bezier(.12,.72,.18,1)`;
+      strip.style.transition=`transform ${dur}ms cubic-bezier(.30,.02,.20,1)`;
       strip.style.transform=`translateY(${-(seq.length-C.ROWS)*h}px)`;
       let done=false;
       const end=()=>{
@@ -202,12 +202,16 @@ async function animate(g,plan=buildSpinPlan(g)){
     },cueAt);
   });
 
-  await Promise.all(Array.from({length:C.REELS},(_,r)=>{
-    const duration=T.base+r*T.step+extra[r];
-    return spinReel(r,g[r],r*T.delay,duration);
-  }));
-  clearAnticipation();
-  if(scr)scr.classList.remove('spinning');
+  A.startReels();
+  try{
+    await Promise.all(Array.from({length:C.REELS},(_,r)=>{
+      const duration=T.base+r*T.step+extra[r];
+      return spinReel(r,g[r],r*T.delay,duration);
+    }));
+  }finally{
+    A.stopReels();clearAnticipation();
+    if(scr)scr.classList.remove('spinning');
+  }
   return plan;
 }
 

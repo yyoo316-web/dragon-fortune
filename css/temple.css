@@ -1,0 +1,130 @@
+/* v7 Temple Edition — play area first, visual-only overrides loaded after imperial.css.
+   Grid geometry preserves the px --cellH contract used by engine.js. */
+:root{--cellH:92px;--temple-gold:#d6b075;--temple-jade:#102820;--temple-dark:#070e0b}
+@media(max-width:480px){:root{--cellH:83px}}
+@media(max-width:375px){:root{--cellH:72px}}
+@media(max-height:680px){:root{--cellH:66px}}
+@media(max-height:560px){:root{--cellH:58px}}
+body{
+  background:radial-gradient(ellipse at 50% 5%,#17392b 0%,#0b1b15 45%,#060b09 100%);
+  padding:7px max(6px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right));
+  min-height:100dvh;color:#f7e5bd;
+}
+.stage{width:100%;max-width:600px;display:flex;flex-direction:column;gap:6px;margin:0 auto;position:relative}
+.temple-hero{
+  position:relative;isolation:isolate;height:118px;flex:none;
+  overflow:hidden;border:1px solid #967a4a;border-radius:13px;
+  background:#10271d url('../assets/bg/imperial-temple.webp') 50% 48%/cover no-repeat;
+  box-shadow:0 5px 18px #0007,inset 0 0 0 2px #100f0a;
+}
+.temple-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 10%,#060c0888 52%,#060c08b3),linear-gradient(0deg,#060c08bb,transparent 55%);pointer-events:none;z-index:-1}
+.temple-hero .brand{
+  display:block;position:absolute;right:11px;bottom:9px;width:55%;min-height:0;margin:0;padding:0;text-align:right;
+}
+.temple-hero .brand::before,.temple-hero .brand .rule{display:none}
+.temple-hero .brand h1{
+  font:900 clamp(24px,6vw,37px)/.98 "Cinzel",Georgia,serif;
+  letter-spacing:.035em;color:#ffdfa0;text-shadow:0 2px #50381c,0 4px 10px #000c;
+  -webkit-text-fill-color:initial;overflow-wrap:normal;filter:none
+}
+.temple-hero .brand .sub{
+  display:block;font:700 9px/1.1 system-ui,sans-serif;letter-spacing:.27em;color:#e0cfa3;text-shadow:0 1px 4px #000;
+  margin-top:5px
+}
+.temple-hero .topbar{
+  position:absolute;right:8px;top:6px;display:flex;justify-content:flex-end;gap:4px;margin:0;z-index:2
+}
+.temple-hero .icon-btn{
+  width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:8px;
+  background:#101e17e8;border:1px solid #9c8151;color:#fbecd2;box-shadow:0 2px 6px #0007
+}
+/* Only the four jackpot amounts, one thin game-state bar, and a conditional free-spins message above the reels. */
+.stage>.jackpots{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;
+  margin:0;padding:3px;border-radius:9px;background:#08120f;
+  border:1px solid #846b42;box-shadow:inset 0 1px #ddc28a26
+}
+.stage>.jackpots .jp{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;grid-column:auto;gap:2px;
+  padding:4px 2px;margin:0;min-width:0;min-height:39px;max-width:100%;
+  border:1px solid #746845;border-radius:5px
+}
+.stage>.jackpots .jp.grand{background:#332019;border-color:#c59c60}
+.stage>.jackpots .jp.major{background:#292714;border-color:#9f894b}
+.stage>.jackpots .jp.minor{background:#12291f;border-color:#527958}
+.stage>.jackpots .jp.mini{background:#15252e;border-color:#556f83}
+.stage>.jackpots .jp .tag{font:700 9px/1 system-ui,sans-serif;margin:0;padding:1px 3px;letter-spacing:.08em}
+.stage>.jackpots .jp .amt{font:700 clamp(11px,3.1vw,17px)/1.2 system-ui,sans-serif;letter-spacing:0;color:#ffe8b5;white-space:normal;overflow-wrap:anywhere}
+.stage>.dragon-power{
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  align-items:center;gap:0 8px;min-height:29px;margin:0;padding:4px 8px;
+  border-radius:8px;background:#10261d;border:1px solid #6b6b48;box-shadow:none;
+}
+.stage>.dragon-power .dp-head{gap:5px;letter-spacing:.035em;font:700 9px/1.1 system-ui,sans-serif;min-width:0}
+.stage>.dragon-power .dp-head img{width:16px;height:16px;flex:none;filter:none}
+.stage>.dragon-power .dp-head span{white-space:nowrap}
+.stage>.dragon-power .dp-head b{font-size:11px;color:#fbe1a3}
+.stage>.dragon-power .dp-track{height:6px;margin:0;min-width:0;background:#060f0b;border-color:#81714b}
+.stage>.dragon-power .dp-ready{grid-column:1/-1;margin:3px 0 0;font-size:9px;text-align:center}
+.stage>.fs-banner{margin:0;padding:5px 8px;min-height:0;border-radius:8px}
+.stage>.fs-banner b,.stage>.fs-banner .fs-meter{font-size:10px}
+
+/* Large, visually central 5×3 reel panel with restrained dimensional gold ornament. */
+.stage>.machine{
+  flex:none;position:relative;min-width:0;margin:0;padding:5px;
+  border:1px solid #e0bc7a;border-radius:12px;
+  background:linear-gradient(105deg,#49341b 0%,#dcb976 7%,#6d512b 16%,#be9756 52%,#684d27 86%,#f1cf90 100%);
+  box-shadow:inset 0 0 0 1px #f5db9b66,0 0 0 2px #2a2015,0 5px 16px #0009;
+}
+.stage>.machine .nameplate{display:none}
+.stage>.machine .screen{
+  margin:0;padding:4px;border:1px solid #655033;border-radius:8px;min-width:0;background:#0b120e;
+  box-shadow:inset 0 0 0 1px #000,inset 0 14px 24px #0008
+}
+.stage>.machine .gem-layer{display:none} /* legacy gem coordinates belong to the original hidden frame */
+.stage>.machine .grid{gap:4px}
+.stage>.machine .reel{border:1px solid #827249;border-radius:5px;background:linear-gradient(180deg,#15261e,#0c1914 50%,#172b20);box-shadow:inset 0 0 12px #0009}
+.stage>.machine .reel-window{height:calc(var(--cellH)*3)}
+.stage>.machine .cell{height:var(--cellH);min-height:var(--cellH);max-height:var(--cellH);flex:0 0 var(--cellH);border-bottom:1px solid #a18a5333;background:radial-gradient(ellipse at center,#d3b16e0d,transparent 69%);}
+.stage>.machine .cell:last-child{border-bottom:1px solid transparent}
+.stage>.machine .cell img{width:95%;height:95%;max-width:97%;object-fit:contain;filter:drop-shadow(0 2px 3px #000c)}
+.stage>.machine .cell.wild img{filter:drop-shadow(0 0 7px #efbe63)}
+.stage>.machine .grid.haswin .cell:not(.hl) img{filter:brightness(.72)}
+.stage>.machine .glass{opacity:.07}
+.stage>.machine .control{
+  position:relative;width:100%;display:grid;justify-items:stretch;gap:5px;margin:5px 0 0;padding:7px 7px 5px;
+  border:1px solid #78613b;border-radius:7px;background:linear-gradient(170deg,#172e24,#09160f);box-shadow:none
+}
+.stage>.machine .meters{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:5px;margin:0}
+.stage>.machine .meters .meter{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 7px;background:#081510;border:1px solid #615a3b;border-radius:6px}
+.stage>.machine .meters .redundant-meter{display:none}
+.stage>.machine .meters .meter small{font-size:9px;flex:none}
+.stage>.machine .meters .meter b{font:700 clamp(14px,4vw,20px)/1 system-ui,sans-serif;min-width:0;overflow-wrap:anywhere}
+.stage>.machine .play-controls{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(104px,1fr);gap:7px;align-items:stretch;width:100%}
+.stage>.machine .bet-row{
+  display:grid;grid-template-columns:40px minmax(30px,1fr) 40px;grid-template-rows:40px 26px;
+  gap:2px 3px;align-items:center;justify-items:stretch;min-width:0;width:100%;padding:0;
+}
+.stage>.machine .bet-lbl{grid-row:2;grid-column:1/3;text-align:center;font:600 9px/1 system-ui,sans-serif;letter-spacing:.08em}
+.stage>.machine #betDown{grid-row:1;grid-column:1}
+.stage>.machine #betUp{grid-row:1;grid-column:3}
+.stage>.machine #betVal{grid-row:1;grid-column:2;min-width:0;font:700 18px/1 system-ui,sans-serif;text-align:center}
+.stage>.machine #autoBtn{grid-row:2;grid-column:3;font:600 9px/1 system-ui,sans-serif;min-height:26px;padding:3px 0;letter-spacing:0}
+.stage>.machine .pill-btn{min-width:0;min-height:40px;max-width:100%;padding:0;border-radius:6px}
+.stage>.machine #autoBtn{min-height:26px}
+.stage>.machine #spinBtn{display:block;width:100%;min-width:0;min-height:68px;height:100%;padding:6px 4px;border-radius:8px;font-size:clamp(17px,5vw,26px);letter-spacing:.09em}
+.stage>.machine .status{min-height:16px;line-height:1.25;font-size:10px;padding:2px 0;color:#d2c4a3}
+.stage>.retention-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0}
+.stage>.retention-dock .retention-btn{min-height:37px;padding:3px 7px;background:#101e16;border:1px solid #625d41;border-radius:7px;box-shadow:none}
+.stage>.retention-dock .r-icon{width:26px;height:26px}
+.stage>.retention-dock b{font-size:11px}
+.stage>.retention-dock small{font-size:8px}
+.stage>.progress-panel,.stage>.paytable{border:1px solid #60583d;border-radius:7px;margin:0;background:#0d1a13}
+.stage>.progress-panel summary,.stage>.paytable summary{cursor:pointer;padding:9px 12px;color:#e0cca3;font:600 12px/1.2 system-ui,sans-serif;list-style-position:inside}
+.stage>.progress-panel .progress-body{display:grid;gap:6px;padding:3px 8px 8px}
+.stage>.progress-panel .xp-wrap,.stage>.progress-panel .next-unlock,.stage>.progress-panel .momentum-card{margin:0;width:100%}
+.stage>.progress-panel .next-unlock{display:flex}
+.stage>footer{font-size:9px;line-height:1.4;margin:0;padding:3px 2px;text-align:center;color:#c5bc9f}
+@media(max-height:680px){.temple-hero{height:96px}.temple-hero .brand h1{font-size:24px}.stage{gap:4px}}
+@media(max-height:560px){.temple-hero{height:78px}.temple-hero .brand h1{font-size:20px}.temple-hero .brand .sub{display:none}}
+@media(max-width:360px){.stage>.machine .play-controls{grid-template-columns:minmax(0,1.2fr) minmax(90px,1fr)}.stage>.machine .bet-row{grid-template-columns:36px minmax(26px,1fr) 36px}.temple-hero .brand h1{font-size:23px}.stage>.dragon-power .dp-head{font-size:8px}}

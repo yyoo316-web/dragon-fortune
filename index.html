@@ -14,14 +14,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@700;900&family=Marcellus&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css">
-<link rel="stylesheet" href="css/v6-lift.css" id="liftCss">
+<link rel="stylesheet" href="css/game.css?v=2.0.0-rc1">
+<link rel="stylesheet" href="css/v6-lift.css?v=2.0.0-rc1" id="liftCss">
+<link rel="stylesheet" href="css/imperial.css?v=2.0.0-rc1" id="imperialCss">
+<link rel="stylesheet" href="css/temple.css?v=2.0.0-rc1" id="templeCss">
+<link rel="stylesheet" href="css/royal.css?v=2.0.0-rc1" id="royalCss">
+<link rel="stylesheet" href="css/sound-motion.css?v=2.0.0-rc1" id="soundMotionCss">
 <script>if(location.search.indexOf("lift=0")>-1){document.getElementById("liftCss").disabled=true;}</script>
 </head>
 <body>
 
 <div class="stage">
-  <div class="brand">
+<header class="temple-hero"><div class="brand">
     <h1>Dragon Fortune</h1>
     <div class="sub">Deluxe Slots</div>
     <div class="rule"></div>
@@ -33,49 +37,37 @@
     <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
   </div>
 
-  <div class="xp-wrap">
-    <span class="lv" id="xpLv">LV 1</span>
-    <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
-    <span class="pct" id="xpPct">0 / 100</span>
+  </header><div class="jackpots" id="jackpots">
+    <div class="jp grand">
+<span class="tag">GRAND</span><span class="amt" id="jpGrand">0</span>
+</div>
+    <div class="jp major">
+<span class="tag">MAJOR</span><span class="amt" id="jpMajor">0</span>
+</div>
+    <div class="jp minor">
+<span class="tag">MINOR</span><span class="amt" id="jpMinor">0</span>
+</div>
+    <div class="jp mini">
+<span class="tag">MINI</span><span class="amt" id="jpMini">0</span>
+</div>
   </div>
-
-  <button class="next-unlock" id="nextUnlock" aria-label="Level reward progress">
-    <span>NEXT LEVEL REWARD</span><b>LV 5</b><em>Rising Dragon Chest</em>
-  </button>
-
 
   <div class="dragon-power" id="dragonPower" aria-label="Dragon Power meter">
     <div class="dp-head">
       <img src="assets/symbols/dragon.webp" alt="" aria-hidden="true">
       <span>DRAGON POWER</span><b id="dragonPowerPct">0%</b>
     </div>
-    <div class="dp-track"><div class="dp-fill" id="dragonPowerFill"></div><i class="dp-flare"></i></div>
+    <div class="dp-track">
+<div class="dp-fill" id="dragonPowerFill"></div>
+<i class="dp-flare"></i>
+</div>
     <div class="dp-ready" id="dragonPowerReady">AWAKENING READY · NEXT PAID SPIN</div>
   </div>
-
-  <div class="retention-dock" aria-label="Daily rewards and quests">
-    <button class="retention-btn" id="dailyBtn"><span class="r-icon gift-icon" aria-hidden="true"></span><div><b>DAY 1</b><small>DAILY GIFT</small></div></button>
-    <button class="retention-btn" id="missionBtn"><span class="r-icon quest-icon" aria-hidden="true"></span><div><b>0/3</b><small>DAILY QUESTS</small></div></button>
-  </div>
-
-  <button class="momentum-card" id="momentumCard" aria-label="Next recommended goal">
-    <span class="momentum-kicker">NEXT FORTUNE</span>
-    <div class="momentum-row"><b id="momentumTitle">Build your fortune</b><em id="momentumValue">0%</em></div>
-    <div class="momentum-track"><i id="momentumFill"></i></div>
-    <small id="momentumHint">Your closest reward will appear here.</small>
-  </button>
 
   <div class="fs-banner" id="fsBanner">
     <b>FREE SPINS ×2</b>
     <span class="fs-meter">Left <span id="fsLeft">0</span></span>
     <span class="fs-meter">Won <span id="fsWon">0</span></span>
-  </div>
-
-  <div class="jackpots" id="jackpots">
-    <div class="jp grand"><span class="tag">GRAND</span><span class="amt" id="jpGrand">0</span></div>
-    <div class="jp major"><span class="tag">MAJOR</span><span class="amt" id="jpMajor">0</span></div>
-    <div class="jp minor"><span class="tag">MINOR</span><span class="amt" id="jpMinor">0</span></div>
-    <div class="jp mini"><span class="tag">MINI</span><span class="amt" id="jpMini">0</span></div>
   </div>
 
   <div class="machine" id="machine">
@@ -87,36 +79,76 @@
       <div class="glass"></div>
       <div class="winflash" id="winflash"></div>
       <div class="grid" id="grid">
-        <svg class="lines-svg" id="linesSvg" viewBox="0 0 500 300" preserveAspectRatio="none"></svg>
+        <svg class="lines-svg" id="linesSvg" viewbox="0 0 500 300" preserveaspectratio="none"></svg>
       </div>
     </div>
 
     <div class="control">
       <div class="meters">
-        <div class="meter"><small>Balance</small><b id="mBalance">0</b></div>
-        <div class="meter"><small>Bet</small><b id="mBet">0</b></div>
-        <div class="meter win"><small>Win</small><b id="mWin">0</b></div>
-        <div class="meter"><small>Level</small><b id="mLevel">1</b></div>
+        <div class="meter">
+<small>Balance</small><b id="mBalance">0</b>
+</div>
+        <div class="meter redundant-meter">
+<small>Bet</small><b id="mBet">0</b>
+</div>
+        <div class="meter win">
+<small>Win</small><b id="mWin">0</b>
+</div>
+        <div class="meter redundant-meter">
+<small>Level</small><b id="mLevel">1</b>
+</div>
       </div>
-      <div class="bet-row">
+      <div class="play-controls">
+<div class="bet-row">
         <span class="bet-lbl">BET</span>
         <button class="pill-btn" id="betDown" aria-label="Decrease bet">−</button>
         <span class="bet-val" id="betVal">10</span>
         <button class="pill-btn" id="betUp" aria-label="Increase bet">+</button>
-        <button class="pill-btn small" id="autoBtn">AUTO</button>
-      </div>
+        </div>
       <button class="spin-btn" id="spinBtn">Spin</button>
-      <div class="status" id="status">20 lines · 4+ coins = HOLD &amp; SPIN · lotus 1·3·5 = FREE SPINS</div>
+      <button class="pill-btn small" id="autoBtn">AUTO</button>
+      </div>
+<div class="status" id="status">20 lines · 4+ coins = HOLD &amp; SPIN · lotus 1·3·5 = FREE SPINS</div>
     </div>
   </div>
 
-  <details class="paytable">
+  <div class="retention-dock" aria-label="Daily rewards and quests">
+    <button class="retention-btn" id="dailyBtn"><span class="r-icon gift-icon" aria-hidden="true"></span><div>
+<b>DAY 1</b><small>DAILY GIFT</small>
+</div></button>
+    <button class="retention-btn" id="missionBtn"><span class="r-icon quest-icon" aria-hidden="true"></span><div>
+<b>0/3</b><small>DAILY QUESTS</small>
+</div></button>
+  </div>
+
+  <details class="progress-panel"><summary>Progress &amp; rewards</summary><div class="progress-body">
+<div class="xp-wrap">
+    <span class="lv" id="xpLv">LV 1</span>
+    <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+    <span class="pct" id="xpPct">0 / 100</span>
+  </div>
+
+  <button class="next-unlock" id="nextUnlock" aria-label="Level reward progress">
+    <span>NEXT LEVEL REWARD</span><b>LV 5</b><em>Rising Dragon Chest</em>
+  </button>
+
+
+  <button class="momentum-card" id="momentumCard" aria-label="Next recommended goal">
+    <span class="momentum-kicker">NEXT FORTUNE</span>
+    <div class="momentum-row">
+<b id="momentumTitle">Build your fortune</b><em id="momentumValue">0%</em>
+</div>
+    <div class="momentum-track"><i id="momentumFill"></i></div>
+    <small id="momentumHint">Your closest reward will appear here.</small>
+  </button>
+
+  </div></details><details class="paytable">
     <summary>Paytable</summary>
     <div class="body" id="paytableBody"></div>
   </details>
 
   <footer>
-    <span id="footVer">DRAGON FORTUNE DELUXE v6.2 · FREE-PLAY SOCIAL GAME</span><br>
+    <span id="footVer">DRAGON FORTUNE DELUXE v2.0 · FREE-PLAY SOCIAL GAME</span><br>
     Virtual credits only. No real-money wagering, prizes, or cash value. For adult entertainment.
   </footer>
 </div>
@@ -230,12 +262,20 @@
     <h2>Settings</h2>
     <div class="msub">Dragon Fortune Deluxe</div>
     <div class="set-row">
-      <div>Sound<small>Master effects volume</small></div>
-      <input type="range" class="vol" id="setVolume" min="0" max="1" step="0.05">
+      <div>Effects<small>Game sound volume</small></div>
+      <input type="range" class="vol" id="setVolume" aria-label="Effects volume" min="0" max="1" step="0.05">
     </div>
     <div class="set-row">
       <div>Sound on<small>Mute or unmute all audio</small></div>
       <label class="switch"><input type="checkbox" id="setMute"><i></i></label>
+    </div>
+    <div class="set-row">
+      <div>Temple music<small>Optional background music</small></div>
+      <label class="switch"><input type="checkbox" id="setMusic" aria-label="Temple music"><i></i></label>
+    </div>
+    <div class="set-row">
+      <div>Music volume<small>Independent of effects</small></div>
+      <input type="range" class="vol" id="setMusicVolume" aria-label="Music volume" min="0" max="1" step="0.05">
     </div>
     <div class="set-row">
       <div>Haptics<small>Vibration on wins and bonuses</small></div>
@@ -283,19 +323,19 @@
 
 <canvas id="fx"></canvas>
 
-<script src="js/config.js"></script>
-<script src="js/save.js"></script>
-<script src="js/analytics.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/achievements.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/dragon.js"></script>
-<script src="js/bonus.js"></script>
-<script src="js/monetize.js"></script>
-<script src="js/onboarding.js"></script>
-<script src="js/retention.js"></script>
-<script src="js/main.js"></script>
+<script src="js/config.js?v=2.0.0-rc1"></script>
+<script src="js/save.js?v=2.0.0-rc1"></script>
+<script src="js/analytics.js?v=2.0.0-rc1"></script>
+<script src="js/audio.js?v=2.0.0-rc1"></script>
+<script src="js/fx.js?v=2.0.0-rc1"></script>
+<script src="js/ui.js?v=2.0.0-rc1"></script>
+<script src="js/achievements.js?v=2.0.0-rc1"></script>
+<script src="js/engine.js?v=2.0.0-rc1"></script>
+<script src="js/dragon.js?v=2.0.0-rc1"></script>
+<script src="js/bonus.js?v=2.0.0-rc1"></script>
+<script src="js/monetize.js?v=2.0.0-rc1"></script>
+<script src="js/onboarding.js?v=2.0.0-rc1"></script>
+<script src="js/retention.js?v=2.0.0-rc1"></script>
+<script src="js/main.js?v=2.0.0-rc1"></script>
 </body>
 </html>

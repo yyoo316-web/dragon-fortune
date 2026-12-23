@@ -48,7 +48,15 @@ function positionFocus(){
 }
 function showCoach(target,title,copy,buttonLabel='',step=''){ 
   const layer=$('onboardCoach'),btn=$('coachNext');if(!layer)return;
-  focusTarget=target;$('coachTitle').textContent=title;$('coachCopy').textContent=copy;$('coachStep').textContent=step;
+  focusTarget=target;
+  const focusEl=$(target);
+  if(focusEl){
+    const r=focusEl.getBoundingClientRect();
+    if(r.top<0||r.bottom>innerHeight){
+      focusEl.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    }
+  }
+  $('coachTitle').textContent=title;$('coachCopy').textContent=copy;$('coachStep').textContent=step;
   btn.textContent=buttonLabel||'NEXT';btn.hidden=!buttonLabel;
   layer.classList.add('show');layer.setAttribute('aria-hidden','false');
   requestAnimationFrame(positionFocus);

@@ -1,0 +1,7 @@
+{
+  "highestPlayVersionCode": 5,
+  "candidateVersionCode": 6,
+  "sourceCommit": "fe05accf7059239162f305392f0df295dc7c08e3",
+  "uploadCertificateSHA256": "D0:EE:BA:45:11:A3:C7:45:87:3D:82:3F:75:D7:CE:57:DB:C1:74:13:AD:3C:BC:13:C3:F2:37:21:94:E7:79:F6",
+  "appSigningCertificateSHA256": "06:23:5F:C5:55:0C:D9:AC:D1:96:93:EE:05:EE:74:BC:76:92:8D:5B:0D:BF:00:E3:59:6A:A8:90:E1:A5:6A:71"
+}
