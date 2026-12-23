@@ -2,22 +2,74 @@ name: Build Android App Bundle (targetSdk 36)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [release/2.0.0-rc1]
 
 jobs:
-  build:
+  web-tests:
+    if: github.ref_name == 'release/2.0.0-rc1'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run unit, cache, and migration tests
+        run: |
+          node --test validation/tests/*.cjs validation/cache.test.cjs
+          node validation/audit.cjs ../js/save.js
+      - name: Install browser testing dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Run mobile browser smoke test
+        run: node validation/browser-smoke.cjs
+
+  build:
+    if: github.ref_name == 'release/2.0.0-rc1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify candidate version and identity
+        run: |
+          python3 - <<'PYVERIFY'
+          import json
+          m=json.load(open('twa-manifest.json'))
+          v=json.load(open('release-version-confirmed.json'))
+          assert m['packageId']=='com.lidia.dragonfortune'
+          assert m['host']=='yyoo316-web.github.io'
+          assert m['startUrl']=='/dragon-fortune/index.html'
+          assert m['signingKey']['alias']=='my-key-alias'
+          assert m['appVersion']=='2.0.0'
+          assert m['appVersionCode']==v['candidateVersionCode']
+          assert 5<=v['highestPlayVersionCode']<m['appVersionCode']<=2100000000
+          PYVERIFY
 
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Use preinstalled Android command-line tools
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          test -d "$SDK_ROOT/cmdline-tools"
+          SDK_MANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)"
+          test -x "$SDK_MANAGER"
+          if [ ! -e "$SDK_ROOT/tools" ] && [ ! -e "$SDK_ROOT/bin" ]; then
+            sudo ln -s "$(dirname "$(dirname "$SDK_MANAGER")")" "$SDK_ROOT/tools"
+          fi
+          echo "$(dirname "$SDK_MANAGER")" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
-      - name: Install required SDK platform
-        run: sdkmanager "platforms;android-36" "platform-tools"
+      - name: Install required SDK platform and build tools
+        run: sdkmanager "platforms;android-36" "platform-tools" "build-tools;36.1.0"
 
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
@@ -28,7 +80,12 @@ jobs:
           echo "{\"jdkPath\":\"${JAVA_HOME}\",\"androidSdkPath\":\"${ANDROID_HOME}\"}" > ~/.bubblewrap/config.json
 
       - name: Decode signing keystore
-        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android.keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > android.keystore
 
       - name: Generate Android project from twa-manifest.json
         run: bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
@@ -39,6 +96,34 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: bubblewrap build --manifest=./twa-manifest.json
 
+      - name: Validate generated signed artifacts
+        run: |
+          test -s app-release-bundle.aab
+          test -s app-release-signed.apk
+          LC_ALL=C jarsigner -verify app-release-bundle.aab | tee aab-signature.txt
+          grep -F "jar verified." aab-signature.txt
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
+          test -n "$APKSIGNER" && test -n "$AAPT"
+          "$APKSIGNER" verify --print-certs app-release-signed.apk | tee apk-signature.txt
+          LC_ALL=C keytool -printcert -jarfile app-release-bundle.aab > aab-certificates.txt
+          "$AAPT" dump badging app-release-signed.apk > apk-badging.txt
+          python3 - <<'PYVERIFY'
+          import json
+          m=json.load(open('twa-manifest.json'))
+          b=open('apk-badging.txt').read()
+          import re
+          expected=json.load(open('release-version-confirmed.json'))['uploadCertificateSHA256'].replace(':','').lower()
+          apk=re.findall(r'certificate SHA-256 digest:\s*([a-fA-F0-9:]+)',open('apk-signature.txt').read())
+          aab=re.findall(r'SHA256:\s*([a-fA-F0-9:]+)',open('aab-certificates.txt').read())
+          assert expected in [x.replace(':','').lower() for x in apk], 'APK signer is not the registered upload key'
+          assert expected in [x.replace(':','').lower() for x in aab], 'AAB signer is not the registered upload key'
+          assert "name='com.lidia.dragonfortune'" in b
+          assert "versionCode='%s'" % m['appVersionCode'] in b
+          assert "versionName='2.0.0'" in b
+          PYVERIFY
+          sha256sum app-release-bundle.aab app-release-signed.apk > SHA256SUMS.txt
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -46,3 +131,8 @@ jobs:
           path: |
             app-release-bundle.aab
             app-release-signed.apk
+            apk-badging.txt
+            SHA256SUMS.txt
+            aab-signature.txt
+            apk-signature.txt
+            aab-certificates.txt

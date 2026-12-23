@@ -1,0 +1,55 @@
+/* Royal Temple: original brush-display typography, centered primary control. */
+@font-face{
+  font-family:"Temple Brush";
+  src:url("../assets/fonts/TradeWinds-Regular.ttf") format("truetype");
+  font-style:normal;font-weight:400;font-display:swap;
+}
+:root{--temple-display:"Temple Brush",Georgia,serif}
+.temple-hero .brand h1{
+  font:400 clamp(20px,5.7vw,35px)/1.03 var(--temple-display);
+  letter-spacing:0;text-shadow:0 2px #5d3516,0 3px 8px #000;
+}
+.stage>.jackpots .jp .tag{font:400 clamp(9px,2.5vw,13px)/1.15 var(--temple-display);letter-spacing:.02em}
+.stage>.dragon-power .dp-head span{font:400 clamp(8px,2.3vw,12px)/1.1 var(--temple-display);letter-spacing:0}
+.stage>.machine .play-controls{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);
+  grid-template-rows:auto;gap:5px;align-items:center;justify-items:stretch;width:100%;
+}
+.stage>.machine .bet-row{
+  grid-column:1;grid-row:1;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:20px 44px;
+  gap:2px;align-items:center;justify-items:stretch;min-width:0;width:100%;
+}
+.stage>.machine .bet-lbl{grid-row:1;grid-column:1;font:400 10px/1 var(--temple-display);letter-spacing:0}
+.stage>.machine #betVal{grid-row:1;grid-column:2;font:700 16px/1 system-ui,sans-serif}
+.stage>.machine #betDown,.stage>.machine #betUp{
+  grid-row:2;min-height:44px;width:100%;font-size:20px;border-radius:6px;
+}
+.stage>.machine #betDown{grid-column:1}
+.stage>.machine #betUp{grid-column:2}
+.stage>.machine #spinBtn{
+  grid-column:2;grid-row:1;justify-self:center;align-self:stretch;
+  width:100%;min-height:70px;height:auto;
+  font:400 clamp(23px,7vw,40px)/1 var(--temple-display);
+  text-transform:uppercase;letter-spacing:.015em;
+  border:2px solid #ffe9af;border-radius:10px;
+  background:linear-gradient(180deg,#fff2c3 0%,#e6bb64 43%,#bd8133 48%,#f5d484 100%);
+  color:#36180b;text-shadow:0 1px #fff2bf;
+  box-shadow:0 3px 0 #714a19,0 0 0 2px #5a3516,inset 0 1px 3px #fff5d7;
+}
+.stage>.machine #spinBtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #714a19,0 0 0 2px #5a3516}
+.stage>.machine #spinBtn:disabled{opacity:.66}
+.stage>.machine #autoBtn{
+  grid-column:3;grid-row:1;justify-self:center;
+  font:400 clamp(10px,3vw,15px)/1.1 var(--temple-display);
+  min-height:44px;min-width:0;width:100%;max-width:78px;padding:5px 2px;letter-spacing:0;
+}
+.stage>.retention-dock small{font:400 9px/1.15 var(--temple-display);letter-spacing:0}
+.stage>.progress-panel summary,.stage>.paytable summary{font:400 12px/1.2 var(--temple-display)}
+@media(max-width:360px){
+  .stage>.machine .play-controls{gap:3px;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr)}
+  .stage>.machine #spinBtn{font-size:23px}
+  .stage>.machine .bet-lbl{font-size:9px}
+  .temple-hero .brand h1{font-size:21px}
+}
+@media(max-height:560px){.temple-hero .brand h1{font-size:19px}}

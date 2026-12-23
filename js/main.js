@@ -195,6 +195,13 @@ async function spinOnce(isFree=false,opts={}){
 
 async function spin(){
   if(spinning||fs.active)return;
+  const storage=DF.saveStatus?DF.saveStatus():null;
+  if(storage&&(storage.blocked||(storage.error==='write-failed'&&!DF.saveFlush()))){
+    auto=false;$('autoBtn').classList.remove('on');
+    U.setStatus('Progress could not be saved. Please restart or free storage.','');
+    U.toast('Progress storage unavailable — game paused');
+    return;
+  }
   if(DF.onboarding&&DF.onboarding.blocksSpin&&DF.onboarding.blocksSpin())return;
   const tutorial=!!(DF.onboarding&&DF.onboarding.tutorialSpinPending&&DF.onboarding.tutorialSpinPending());
   if(tutorial&&!DF.onboarding.markTutorialStart())return;
@@ -210,7 +217,11 @@ async function spin(){
   try{ await spinOnce(false,{tutorial}); }
   finally{
     spinning=false;$('spinBtn').disabled=false;U.ui();
-    if(!tutorial&&St.coins<C.BETS[0]){
+    if(!DF.saveFlush()){
+      auto=false;$('autoBtn').classList.remove('on');
+      U.setStatus('Progress could not be saved. Please restart or free storage.','');
+      U.toast('Save failed — game paused');
+    }else if(!tutorial&&St.coins<C.BETS[0]){
       if(!(DF.retention&&DF.retention.rescueLowBalance&&DF.retention.rescueLowBalance()))U.toast('Low on credits — open the coin shop for options');
     }
     if(auto&&!fs.active&&!tutorial){
@@ -266,7 +277,10 @@ $('settingsBtn').addEventListener('click',()=>U.openModal('settingsModal'));
 function bindSettings(){
   const s=St.settings;
   const vol=$('setVolume'), mute=$('setMute'), hap=$('setHaptics'),
-        tur=$('setTurbo'), red=$('setMotion');
+        tur=$('setTurbo'), red=$('setMotion'), music=$('setMusic'), musicVol=$('setMusicVolume');
+  music.checked=s.musicEnabled;musicVol.value=s.musicVolume;musicVol.style.setProperty('--v',(s.musicVolume*100)+'%');
+  music.addEventListener('change',()=>{s.musicEnabled=music.checked;A.unlock();A.applyVolume();DF.save()});
+  musicVol.addEventListener('input',()=>{s.musicVolume=parseFloat(musicVol.value);musicVol.style.setProperty('--v',(s.musicVolume*100)+'%');A.applyVolume();DF.save()});
   vol.value=s.volume; vol.style.setProperty('--v',(s.volume*100)+'%');
   mute.checked=!s.muted; hap.checked=s.haptics; tur.checked=s.turbo; red.checked=s.reduceMotion;
   document.body.classList.toggle('reduce-motion',s.reduceMotion);
@@ -286,7 +300,8 @@ function bindSettings(){
 
   $('resetBtn').addEventListener('click',()=>{
     if(confirm('Reset all progress? Coins, level, and achievements will be erased.')){
-      DF.saveReset();location.reload();
+      if(DF.saveReset())location.reload();
+      else U.toast('Reset could not be saved. Please check device storage.');
     }
   });
   $('setStats').innerHTML=
@@ -325,6 +340,18 @@ function buildPaytable(){
 /* Progressive jackpots now grow per paid spin in growJackpots().  Idle time no longer changes game math. */
 
 /* ─── Boot ─── */
+if(DF.saveStatus&&DF.saveStatus().blocked){
+  // A storage read error is not a new installation. Do not launch onboarding or rewards.
+  const notice=document.createElement('div');
+  notice.setAttribute('role','alert');
+  notice.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a0d0c;color:#f7ecd2;display:grid;place-content:center;gap:16px;padding:24px;text-align:center;';
+  const message=document.createElement('p');
+  message.textContent='Your saved progress could not be read. No saved data has been overwritten. Restart the game to try again.';
+  const retry=document.createElement('button');retry.className='spin-btn';retry.textContent='Restart game';
+  retry.addEventListener('click',()=>location.reload());
+  notice.append(message,retry);document.body.append(notice);retry.focus();
+  return;
+}
 if(DF.analytics)DF.analytics.boot();
 buildPaytable();
 bindSettings();

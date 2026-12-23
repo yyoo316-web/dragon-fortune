@@ -1,27 +1,32 @@
 /* Dragon Fortune Deluxe — service worker
    Bump CACHE when any precached asset changes to force an update. */
-const CACHE = 'dfd-v6-2-4-particles';
+const CACHE = 'dfd-v2.0.0-rc1';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/game.css',
-  './css/v6-lift.css',
-  './js/config.js',
-  './js/save.js',
-  './js/analytics.js',
-  './js/audio.js',
-  './js/fx.js',
-  './js/ui.js',
-  './js/achievements.js',
-  './js/engine.js',
-  './js/dragon.js',
-  './js/bonus.js',
-  './js/monetize.js',
-  './js/onboarding.js',
-  './js/retention.js',
-  './js/main.js',
+  './css/game.css?v=2.0.0-rc1',
+  './css/v6-lift.css?v=2.0.0-rc1',
+  './css/imperial.css?v=2.0.0-rc1',
+  './css/temple.css?v=2.0.0-rc1',
+  './css/royal.css?v=2.0.0-rc1',
+  './css/sound-motion.css?v=2.0.0-rc1',
+  './assets/fonts/TradeWinds-Regular.ttf',
+  './js/config.js?v=2.0.0-rc1',
+  './js/save.js?v=2.0.0-rc1',
+  './js/analytics.js?v=2.0.0-rc1',
+  './js/audio.js?v=2.0.0-rc1',
+  './js/fx.js?v=2.0.0-rc1',
+  './js/ui.js?v=2.0.0-rc1',
+  './js/achievements.js?v=2.0.0-rc1',
+  './js/engine.js?v=2.0.0-rc1',
+  './js/dragon.js?v=2.0.0-rc1',
+  './js/bonus.js?v=2.0.0-rc1',
+  './js/monetize.js?v=2.0.0-rc1',
+  './js/onboarding.js?v=2.0.0-rc1',
+  './js/retention.js?v=2.0.0-rc1',
+  './js/main.js?v=2.0.0-rc1',
   './assets/frame0.webp',
   './assets/wins/big-win.webp',
   './assets/wins/mega-win.webp',
@@ -29,6 +34,8 @@ const ASSETS = [
   './assets/wins/jackpot.webp',
   './assets/audio/ui_click.wav',
   './assets/audio/spin_start.wav',
+  './assets/audio/reel_motion.wav',
+  './assets/audio/temple_music.wav',
   './assets/audio/reel_stop_1.wav',
   './assets/audio/reel_stop_2.wav',
   './assets/audio/reel_stop_3.wav',
@@ -49,6 +56,7 @@ const ASSETS = [
   './assets/audio/dragon_roar.wav',
   './assets/audio/dragon_ready.wav',
   './assets/bg/tex0.webp',
+  './assets/bg/imperial-temple.webp',
   './assets/bg/tex1.webp',
   './assets/bg/tex2.webp',
   './assets/symbols/dragon.webp',
@@ -71,16 +79,15 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
       .then(c => c.addAll(ASSETS))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
+
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then(keys => Promise.all(keys.filter(k => k === 'dfd-v6-2-4-particles').map(k => caches.delete(k))))
+
   );
 });
 
@@ -99,17 +106,17 @@ self.addEventListener('fetch', event => {
       fetch(req)
         .then(res => {
           const copy = res.clone();
-          caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
+          if(res.ok) caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
+        .catch(() => caches.open(CACHE).then(c=>c.match('./index.html').then(r => r || c.match('./'))))
     );
     return;
   }
 
   /* Everything else: cache-first, then network (and cache the result) */
   event.respondWith(
-    caches.match(req).then(cached => {
+    caches.open(CACHE).then(c=>c.match(req)).then(cached => {
       if (cached) return cached;
       return fetch(req).then(res => {
         if (res && res.status === 200 && res.type === 'basic') {

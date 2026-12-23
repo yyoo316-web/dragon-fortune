@@ -4,11 +4,11 @@
 (function(){
 'use strict';
 const St=DF.state;
-let ac=null, master=null;
+let ac=null, master=null, musicGain=null, musicSource=null, reelSource=null, musicBuffer=null, musicLoad=null, unlocked=false;
 const buffers=new Map();
 let preloadPromise=null;
 const FILES={
-  click:'assets/audio/ui_click.wav', spin:'assets/audio/spin_start.wav',
+  click:'assets/audio/ui_click.wav', spin:'assets/audio/spin_start.wav', reel:'assets/audio/reel_motion.wav',
   stop1:'assets/audio/reel_stop_1.wav', stop2:'assets/audio/reel_stop_2.wav', stop3:'assets/audio/reel_stop_3.wav',
   stop4:'assets/audio/reel_stop_4.wav', stop5:'assets/audio/reel_stop_5.wav',
   coin:'assets/audio/coin.wav', lose:'assets/audio/lose.wav', anticipation:'assets/audio/anticipation.wav',
@@ -20,13 +20,52 @@ function init(){
   if(ac)return ac;
   try{
     ac=new (window.AudioContext||window.webkitAudioContext)();
-    master=ac.createGain();master.gain.value=St.settings.muted?0:St.settings.volume;master.connect(ac.destination);
+    // Shared safety bus reduces peaks when several mechanical sounds overlap.
+    let output=ac.destination;
+    if(typeof ac.createDynamicsCompressor==='function'){
+      const bus=ac.createDynamicsCompressor();
+      bus.threshold.value=-9;bus.knee.value=12;bus.ratio.value=4;bus.attack.value=.004;bus.release.value=.16;
+      bus.connect(ac.destination);output=bus;
+    }
+    master=ac.createGain();master.gain.value=St.settings.muted||document.hidden?0:St.settings.volume;master.connect(output);
+    musicGain=ac.createGain();musicGain.gain.value=0;musicGain.connect(output);
   }catch(e){ac=null}
   return ac;
 }
 function resume(){const c=init();if(c&&c.state==='suspended')c.resume().catch(()=>{})}
-function applyVolume(){if(master)master.gain.value=St.settings.muted?0:St.settings.volume}
-const off=()=>St.settings.muted||St.settings.volume<=0;
+function stopLoop(source){if(source){try{source.stop();source.disconnect()}catch(e){}}}
+function stopMusic(){stopLoop(musicSource);musicSource=null}
+function stopReels(){stopLoop(reelSource);reelSource=null}
+const off=()=>document.hidden||St.settings.muted||St.settings.volume<=0;
+const wantsMusic=()=>unlocked&&!document.hidden&&!St.settings.muted&&St.settings.musicEnabled&&St.settings.musicVolume>0;
+async function syncMusic(){
+  if(!wantsMusic()){stopMusic();return}
+  const c=init();if(!c)return;
+  musicGain.gain.value=St.settings.musicVolume*.48;
+  if(musicSource)return;
+  try{
+    if(!musicBuffer){
+      if(!musicLoad)musicLoad=(async()=>{const r=await fetch('assets/audio/temple_music.wav');if(!r.ok)throw Error(r.status);return c.decodeAudioData(await r.arrayBuffer())})();
+      try{musicBuffer=await musicLoad}finally{musicLoad=null}
+    }
+    if(!wantsMusic()||musicSource)return;
+    const src=c.createBufferSource();src.buffer=musicBuffer;src.loop=true;src.connect(musicGain);src.start();musicSource=src;
+  }catch(e){}
+}
+function unlock(){unlocked=true;resume();syncMusic()}
+function applyVolume(){
+  if(master)master.gain.value=off()?0:St.settings.volume;
+  if(off())stopReels();
+  syncMusic();
+}
+function startReels(){
+  stopReels();if(off())return;
+  const c=init(),b=buffers.get('reel');if(!c||!b)return;
+  try{const src=c.createBufferSource(),g=c.createGain();src.buffer=b;src.loop=true;g.gain.value=.62;src.connect(g);g.connect(master);src.start();reelSource=src}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{applyVolume();if(!document.hidden&&unlocked)resume()});
+addEventListener('pagehide',()=>{stopMusic();stopReels()});
+addEventListener('pageshow',()=>{if(unlocked){resume();applyVolume()}});
 async function preload(){
   if(preloadPromise)return preloadPromise;
   preloadPromise=(async()=>{
@@ -55,7 +94,7 @@ function coinClink(dl=0,v=.09){if(!play('coin',{volume:Math.min(1,v/.09),delay:d
 function coinShower(n,sp=1.4){for(let i=0;i<n;i++)coinClink(Math.random()*sp,.045+Math.random()*.04)}
 function leverSnd(){if(!play('spin',{volume:.92})){noise(.22,.12,0,430);sweep(180,70,.25,'sawtooth',.07)}}
 function stopSnd(i){if(!play('stop'+(i+1),{volume:.9})){noise(.09,.13,0,600+i*200);tone(300+i*140,.08,'square',.08);tone(85,.13,'sine',.15)}}
-function riser(d=1.1){if(!play('anticipation',{volume:.7,rate:Math.max(.75,Math.min(1.3,1.05/d))}))sweep(160,1400,d,'sawtooth',.07)}
+function riser(d=1.1){if(!play('anticipation',{volume:.4}))tone(220,.15,'sine',.025)}
 function winTune(big=false){if(!play(big?'big':'small',{volume:big?1:.86})){
   const n=big?[523,659,784,1047,1319,1568,2093]:[523,659,784,1047];n.forEach((f,i)=>tone(f,.2,'triangle',.1,i*.09));coinShower(big?12:5,.9)}}
 function winTier(tier){
@@ -75,8 +114,8 @@ function dragonReady(){if(!play('dragonReady',{volume:.92}))riser(.72)}
 function dragonRoar(){if(!play('dragonRoar',{volume:1})){noise(.7,.12,0,180);sweep(120,64,.75,'sawtooth',.08)}}
 function dragonFire(){if(!play('dragonFire',{volume:.86})){noise(.55,.1,0,1200);sweep(900,260,.48,'sawtooth',.05)}}
 function haptic(pattern){if(!St.settings.haptics)return;try{if(navigator.vibrate)navigator.vibrate(pattern)}catch(e){}}
-['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{init();resume();preload()},{once:true,passive:true}));
+['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{unlock();preload()},{once:true,passive:true}));
 /* preload eagerly when possible; playback still requires a gesture on some browsers */
 preload();
-DF.audio={init,resume,preload,applyVolume,play,tone,sweep,noise,coinClink,coinShower,leverSnd,stopSnd,riser,winTune,winTier,jackpotTune,fsTune,levelTune,loseSnd,click,bonusTrigger,dragonReady,dragonRoar,dragonFire,haptic};
+DF.audio={init,resume,preload,applyVolume,unlock,startReels,stopReels,play,tone,sweep,noise,coinClink,coinShower,leverSnd,stopSnd,riser,winTune,winTier,jackpotTune,fsTune,levelTune,loseSnd,click,bonusTrigger,dragonReady,dragonRoar,dragonFire,haptic};
 })();
