@@ -1,0 +1,7 @@
+{
+  "appId": "com.lidia.dragonfortune",
+  "appName": "Dragon Fortune Deluxe",
+  "webDir": "www",
+  "backgroundColor": "#0a0d0c",
+  "ios": {"contentInset": "never", "backgroundColor": "#0a0d0c"}
+}

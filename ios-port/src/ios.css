@@ -1,0 +1,15 @@
+/* Applied only to the bundled native app; original Android CSS is untouched. */
+html { background: #0a0d0c; }
+body { padding-top: max(7px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.modal { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.ios-privacy { font-size:12px; line-height:1.5; color:#e7d8b3; margin:12px 0; text-align:left; }
+.ios-privacy summary { cursor:pointer; min-height:44px; display:flex; align-items:center; }
+/* Preserve the reel height contract and keep a comfortable tablet playing area. */
+@media (min-width:768px) and (min-height:760px) {
+  :root { --cellH: 104px; }
+  .stage { max-width: 710px; }
+}
+@media (orientation:landscape) and (max-height:650px) {
+  body { min-height:100dvh; }
+  .stage { margin-inline:auto; }
+}
