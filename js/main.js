@@ -299,7 +299,7 @@ function bindSettings(){
     document.body.classList.toggle('reduce-motion',s.reduceMotion);DF.save();A.click()});
 
   $('resetBtn').addEventListener('click',()=>{
-    if(confirm('Reset all progress? Coins, level, and achievements will be erased.')){
+    if(confirm(DF.presentation.translate('Reset all progress? Coins, level, and achievements will be erased.'))){
       if(DF.saveReset())location.reload();
       else U.toast('Reset could not be saved. Please check device storage.');
     }

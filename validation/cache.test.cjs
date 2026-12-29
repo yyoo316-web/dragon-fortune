@@ -19,24 +19,25 @@ function harness(){
 }
 test('all versioned index JS/CSS are in the service worker precache',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- const paths=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(x=>x[1]);assert.equal(paths.length,20);
+ const paths=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(x=>x[1]);assert.equal(paths.length,22);
  for(const p of paths)assert.ok(sw.includes("'./"+p+"'"),p);
 });
-test('install caches all files and activate clears only the verified predecessor cache',async()=>{
+test('install caches all files and activate leaves production caches alone',async()=>{
  const r=harness();await r.caches.open('dfd-v6-2-4-particles');await r.caches.open('dfd-v2.0.0-rc1');await r.caches.open('unrelated-cache');
  await r.lifecycle('install');await r.lifecycle('activate');
- assert.equal(r.maps.has('dfd-v6-2-4-particles'),false);assert.equal(r.maps.has('dfd-v2.0.0-rc1'),false);assert.equal(r.maps.has('unrelated-cache'),true);
- assert.ok(r.maps.get('dfd-v2.0.0-cache1').size>=68);
+ assert.equal(r.maps.has('dfd-v6-2-4-particles'),true);assert.equal(r.maps.has('dfd-v2.0.0-rc1'),true);assert.equal(r.maps.has('unrelated-cache'),true);
+ assert.ok(r.maps.get('dfd-v3.0.0-alpha1').size>=68);
 });
 test('offline reload and versioned scripts come from candidate cache only',async()=>{
  const r=harness();await r.lifecycle('install');const other=await r.caches.open('unrelated-cache');await other.put('./js/save.js?v=2.0.0-cache1',r.response('wrong'));
  r.goOffline();assert.equal((await r.request('./index.html','navigate')).body,'./index.html');assert.equal((await r.request('./js/save.js?v=2.0.0-cache1')).body,'./js/save.js');
 });
-test('same origin old and new shell cache keys are distinct',()=>assert.match(sw,/const CACHE = 'dfd-v2\.0\.0-cache1'/));
+test('same origin old and new shell cache keys are distinct',()=>assert.match(sw,/const CACHE = 'dfd-v3\.0\.0-alpha1'/));
 
 test('old cache entries cannot mask versioned audio and symbol URLs',async()=>{
  const r=harness();const old=await r.caches.open('dfd-v6-2-4-particles');
  for(const p of ['./assets/audio/spin_start.wav','./assets/symbols/dragon.webp'])await old.put(p,r.response('obsolete'));
  await r.lifecycle('install');r.goOffline();
- for(const p of ['./assets/audio/spin_start.wav','./assets/symbols/dragon.webp'])assert.equal((await r.request(p+'?v=2.0.0-cache1')).body,p);
+ assert.equal((await r.request('./assets/audio/v3/spin_start.wav?v=3.0.0-alpha1')).body,'./assets/audio/v3/spin_start.wav');
+ assert.equal((await r.request('./assets/symbols/dragon.webp?v=2.0.0-cache1')).body,'./assets/symbols/dragon.webp');
 });

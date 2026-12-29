@@ -1,6 +1,6 @@
 /* Dragon Fortune Deluxe — service worker
    Bump CACHE when any precached asset changes to force an update. */
-const CACHE = 'dfd-v2.0.0-cache1';
+const CACHE = 'dfd-v3.0.0-alpha1';
 
 const ASSETS = [
   './',
@@ -12,12 +12,14 @@ const ASSETS = [
   './css/temple.css?v=2.0.0-cache1',
   './css/royal.css?v=2.0.0-cache1',
   './css/sound-motion.css?v=2.0.0-cache1',
+  './css/imperial-v3.css?v=3.0.0-alpha1',
+  './js/presentation-v3.js?v=3.0.0-alpha1',
   './assets/fonts/TradeWinds-Regular.ttf?v=2.0.0-cache1',
-  './js/config.js?v=2.0.0-cache1',
+  './js/config.js?v=3.0.0-alpha1',
   './js/save.js?v=2.0.0-cache1',
   './js/analytics.js?v=2.0.0-cache1',
-  './js/audio.js?v=2.0.0-cache1',
-  './js/fx.js?v=2.0.0-cache1',
+  './js/audio.js?v=3.0.0-alpha1',
+  './js/fx.js?v=3.0.0-alpha1',
   './js/ui.js?v=2.0.0-cache1',
   './js/achievements.js?v=2.0.0-cache1',
   './js/engine.js?v=2.0.0-cache1',
@@ -26,22 +28,22 @@ const ASSETS = [
   './js/monetize.js?v=2.0.0-cache1',
   './js/onboarding.js?v=2.0.0-cache1',
   './js/retention.js?v=2.0.0-cache1',
-  './js/main.js?v=2.0.0-cache1',
+  './js/main.js?v=3.0.0-alpha1',
   './assets/frame0.webp?v=2.0.0-cache1',
   './assets/wins/big-win.webp?v=2.0.0-cache1',
   './assets/wins/mega-win.webp?v=2.0.0-cache1',
   './assets/wins/epic-win.webp?v=2.0.0-cache1',
   './assets/wins/jackpot.webp?v=2.0.0-cache1',
   './assets/audio/ui_click.wav?v=2.0.0-cache1',
-  './assets/audio/spin_start.wav?v=2.0.0-cache1',
-  './assets/audio/reel_motion.wav?v=2.0.0-cache1',
+  './assets/audio/v3/spin_start.wav?v=3.0.0-alpha1',
+  './assets/audio/v3/reel_motion.wav?v=3.0.0-alpha1',
   './assets/audio/temple_music.wav?v=2.0.0-cache1',
-  './assets/audio/reel_stop_1.wav?v=2.0.0-cache1',
-  './assets/audio/reel_stop_2.wav?v=2.0.0-cache1',
-  './assets/audio/reel_stop_3.wav?v=2.0.0-cache1',
-  './assets/audio/reel_stop_4.wav?v=2.0.0-cache1',
-  './assets/audio/reel_stop_5.wav?v=2.0.0-cache1',
-  './assets/audio/coin.wav?v=2.0.0-cache1',
+  './assets/audio/v3/reel_stop_1.wav?v=3.0.0-alpha1',
+  './assets/audio/v3/reel_stop_2.wav?v=3.0.0-alpha1',
+  './assets/audio/v3/reel_stop_3.wav?v=3.0.0-alpha1',
+  './assets/audio/v3/reel_stop_4.wav?v=3.0.0-alpha1',
+  './assets/audio/v3/reel_stop_5.wav?v=3.0.0-alpha1',
+  './assets/audio/v3/coin.wav?v=3.0.0-alpha1',
   './assets/audio/lose.wav?v=2.0.0-cache1',
   './assets/audio/anticipation.wav?v=2.0.0-cache1',
   './assets/audio/win_small.wav?v=2.0.0-cache1',
@@ -52,11 +54,12 @@ const ASSETS = [
   './assets/audio/bonus_trigger.wav?v=2.0.0-cache1',
   './assets/audio/free_spins.wav?v=2.0.0-cache1',
   './assets/audio/level_up.wav?v=2.0.0-cache1',
-  './assets/audio/dragon_fire.wav?v=2.0.0-cache1',
-  './assets/audio/dragon_roar.wav?v=2.0.0-cache1',
+  './assets/audio/v3/dragon_fire.wav?v=3.0.0-alpha1',
+  './assets/audio/v3/dragon_roar.wav?v=3.0.0-alpha1',
   './assets/audio/dragon_ready.wav?v=2.0.0-cache1',
   './assets/bg/tex0.webp?v=2.0.0-cache1',
   './assets/bg/imperial-temple.webp?v=2.0.0-cache1',
+  './assets/bg/dragon-v3.webp?v=3.0.0-alpha1',
   './assets/bg/tex1.webp?v=2.0.0-cache1',
   './assets/bg/tex2.webp?v=2.0.0-cache1',
   './assets/symbols/dragon.webp?v=2.0.0-cache1',
@@ -86,7 +89,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => ['dfd-v6-2-4-particles','dfd-v2.0.0-rc1'].includes(k)).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('dfd-v3.')&&k!==CACHE).map(k => caches.delete(k))))
 
   );
 });

@@ -1,0 +1,41 @@
+/* 3.0 preview — visual layer only, no changes to the board geometry. */
+:root{--v3-gold:#ffcf71;--v3-red:#3a0d0b;--v3-ink:#140a0a}
+body{background:radial-gradient(ellipse at 50% 4%,#501b16,#1c0b0d 52%,#09070b 100%)}
+.temple-hero{border:1px solid #e7b86a;background-color:#33110c;box-shadow:0 3px 16px #000a,inset 0 0 0 1px #ffe2a64d}
+.temple-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 36%,#ffdc9630 49%,transparent 62%);transform:translateX(-100%);animation:v3Sweep 1.1s ease-out 1}
+.temple-hero .brand h1{color:#ffe6a7;text-shadow:0 2px #713415,0 2px 8px #000,0 0 13px #ffbf5250}
+.stage>.jackpots{background:#1a0b0b;border-color:#bb884b}
+.stage>.jackpots .jp.grand{background:linear-gradient(140deg,#711c13,#30100c);border-color:#f8ce78}
+.stage>.jackpots .jp.major{background:linear-gradient(140deg,#63421a,#271508)}
+.stage>.jackpots .jp.minor{background:linear-gradient(140deg,#153e29,#102019)}
+.stage>.jackpots .jp.mini{background:linear-gradient(140deg,#28355c,#171b2f)}
+.stage>.machine{background:linear-gradient(115deg,#4c2310,#ffe3a3 9%,#986024 19%,#ffe1a0 48%,#a76724 82%,#ffde9b);box-shadow:0 5px 16px #000b,0 0 0 1px #f2a74477,inset 0 0 0 1px #fff1c8}
+.stage>.machine .screen{background:#16090a;border-color:#e1aa55;box-shadow:inset 0 0 0 1px #2b140a}
+.stage>.machine .reel{background:linear-gradient(180deg,#392018,#170b0b 49%,#30201b);border-color:#b98a46}
+.stage>.machine .cell{background:radial-gradient(ellipse,#d8a24312,transparent 70%)}
+.stage>.machine .control{background:linear-gradient(150deg,#3d1711,#190b0b);border-color:#c69754}
+.stage>.machine .meters .meter{background:#170c0b;border-color:#9e7748}
+.stage>.machine #spinBtn{background:linear-gradient(175deg,#fff2bb 0%,#ffcf72 36%,#bd7423 48%,#ffe49a 100%);border-color:#fff6cd;box-shadow:0 3px 0 #74431a,0 0 0 2px #a76a30,inset 0 2px 3px #fff8d8,0 0 14px #e6a54455}
+.stage>.dragon-power{background:linear-gradient(100deg,#35140e,#1a100b);border-color:#a8783a}
+.stage>.dragon-power .dp-track{height:7px;background:#1b0904;border-color:#ad7231}
+.stage>.dragon-power .dp-fill{background:linear-gradient(90deg,#bf3e13,#ffb82e,#fff0ae);box-shadow:0 0 7px #ff9f51}
+.stage>.dragon-power.ready{border-color:#ffe3a2;box-shadow:0 0 10px #ffbc4966}
+.stage>.retention-dock .retention-btn,.stage>.progress-panel,.stage>.paytable{background:#24100e;border-color:#90623b}
+.stage>.machine .cell.hl{animation:v3WinBorder .6s ease-out 1 both;background:radial-gradient(ellipse,#ffcc4a50,transparent 75%)}
+.stage>.machine .cell.hl img{animation:v3WinSymbol .6s ease-out 1 both}
+#dragonAwaken.show .dragon-awaken-core{animation:v3Awaken .65s cubic-bezier(.16,.8,.28,1) both}
+#dragonAwaken.show .dragon-awaken-ring{border-color:#ffd67e;box-shadow:0 0 28px #f9a22b99,inset 0 0 14px #ffcb6b66}
+#dragonAwaken.show .dragon-awaken-core img{filter:drop-shadow(0 0 18px #eaa833)}
+#bwOverlay.show .bw-box{animation:v3Awaken .5s ease-out 1 both}
+#bwOverlay.show .bw-amt{color:#ffdf88;text-shadow:0 2px #6a3311,0 0 12px #ffb14b}
+.v3-select{max-width:48%;font:inherit;color:#ffe6b6;background:#22130c;border:1px solid #b78243;border-radius:6px;padding:7px}
+@keyframes v3Sweep{to{transform:translateX(100%)}}
+@keyframes v3WinBorder{0%,100%{box-shadow:inset 0 0 0 2px #eac472}50%{box-shadow:inset 0 0 0 2px #fff2ab,inset 0 0 18px #ffb23c60}}
+@keyframes v3WinSymbol{0%,100%{transform:scale(1)}45%{transform:scale(1.08)}}
+@keyframes v3Awaken{from{opacity:0;transform:scale(.91)}to{opacity:1;transform:scale(1)}}
+/* Only decorative effects are disabled: reel motion still follows the engine. */
+body.v3-lite .temple-hero::after,body.v3-lite .cell.hl,body.v3-lite .cell.hl img,body.v3-lite #dragonAwaken.show .dragon-awaken-core,body.v3-lite #bwOverlay.show .bw-box,
+body.reduce-motion .temple-hero::after,body.reduce-motion .cell.hl,body.reduce-motion .cell.hl img,body.reduce-motion #dragonAwaken.show .dragon-awaken-core,body.reduce-motion #bwOverlay.show .bw-box{animation:none!important}
+body.v3-lite #dragonAwaken.show .dragon-awaken-core img{filter:none}
+@media(prefers-reduced-motion:reduce){.temple-hero::after,.stage>.machine .cell.hl,.stage>.machine .cell.hl img,#dragonAwaken.show .dragon-awaken-core,#bwOverlay.show .bw-box{animation:none!important}}
+.temple-hero{background-image:url('../assets/bg/dragon-v3.webp?v=3.0.0-alpha1');background-position:50% 50%}
