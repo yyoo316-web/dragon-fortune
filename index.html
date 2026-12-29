@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/temple.css?v=2.0.0-cache1" id="templeCss">
 <link rel="stylesheet" href="css/royal.css?v=2.0.0-cache1" id="royalCss">
 <link rel="stylesheet" href="css/sound-motion.css?v=2.0.0-cache1" id="soundMotionCss">
+<link rel="stylesheet" href="css/imperial-v3.css?v=3.0.0-alpha1">
 <script>if(location.search.indexOf("lift=0")>-1){document.getElementById("liftCss").disabled=true;}</script>
 </head>
 <body>
@@ -148,7 +149,7 @@
   </details>
 
   <footer>
-    <span id="footVer">DRAGON FORTUNE DELUXE v2.0 · FREE-PLAY SOCIAL GAME</span><br>
+    <span id="footVer">DRAGON FORTUNE DELUXE v3.0 ALPHA · FREE-PLAY SOCIAL GAME</span><br>
     Virtual credits only. No real-money wagering, prizes, or cash value. For adult entertainment.
   </footer>
 </div>
@@ -289,9 +290,11 @@
       <div>Reduce motion<small>Calmer animations and effects</small></div>
       <label class="switch"><input type="checkbox" id="setMotion"><i></i></label>
     </div>
+    <div class="set-row"><div>Language<small>Game interface language</small></div><select class="v3-select" id="v3Language" aria-label="Language"><option value="en">English</option><option value="pt">Português</option></select></div>
+    <div class="set-row"><div>Graphics<small>Low mode reduces decorative effects</small></div><select class="v3-select" id="v3Graphics" aria-label="Graphics"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low</option></select></div>
     <div class="set-row"><div style="font-size:12px;line-height:1.7;color:#b99a5e" id="setStats"></div></div>
     <button class="danger-btn" id="resetBtn">Reset all progress</button>
-    <div class="ver-note">v2.0.0 · Free-play social game · Made by LiDia</div>
+    <div class="ver-note">v3.0.0-alpha1 · Free-play social game · Made by LiDia</div>
   </div>
 </div>
 
@@ -323,11 +326,12 @@
 
 <canvas id="fx"></canvas>
 
-<script src="js/config.js?v=2.0.0-cache1"></script>
+<script src="js/config.js?v=3.0.0-alpha1"></script>
 <script src="js/save.js?v=2.0.0-cache1"></script>
 <script src="js/analytics.js?v=2.0.0-cache1"></script>
-<script src="js/audio.js?v=2.0.0-cache1"></script>
-<script src="js/fx.js?v=2.0.0-cache1"></script>
+<script src="js/audio.js?v=3.0.0-alpha1"></script>
+<script src="js/presentation-v3.js?v=3.0.0-alpha1"></script>
+<script src="js/fx.js?v=3.0.0-alpha1"></script>
 <script src="js/ui.js?v=2.0.0-cache1"></script>
 <script src="js/achievements.js?v=2.0.0-cache1"></script>
 <script src="js/engine.js?v=2.0.0-cache1"></script>
@@ -336,6 +340,6 @@
 <script src="js/monetize.js?v=2.0.0-cache1"></script>
 <script src="js/onboarding.js?v=2.0.0-cache1"></script>
 <script src="js/retention.js?v=2.0.0-cache1"></script>
-<script src="js/main.js?v=2.0.0-cache1"></script>
+<script src="js/main.js?v=3.0.0-alpha1"></script>
 </body>
 </html>

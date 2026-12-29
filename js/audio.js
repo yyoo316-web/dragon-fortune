@@ -8,13 +8,13 @@ let ac=null, master=null, musicGain=null, musicSource=null, reelSource=null, mus
 const buffers=new Map();
 let preloadPromise=null;
 const FILES={
-  click:'assets/audio/ui_click.wav?v=2.0.0-cache1', spin:'assets/audio/spin_start.wav?v=2.0.0-cache1', reel:'assets/audio/reel_motion.wav?v=2.0.0-cache1',
-  stop1:'assets/audio/reel_stop_1.wav?v=2.0.0-cache1', stop2:'assets/audio/reel_stop_2.wav?v=2.0.0-cache1', stop3:'assets/audio/reel_stop_3.wav?v=2.0.0-cache1',
-  stop4:'assets/audio/reel_stop_4.wav?v=2.0.0-cache1', stop5:'assets/audio/reel_stop_5.wav?v=2.0.0-cache1',
-  coin:'assets/audio/coin.wav?v=2.0.0-cache1', lose:'assets/audio/lose.wav?v=2.0.0-cache1', anticipation:'assets/audio/anticipation.wav?v=2.0.0-cache1',
+  click:'assets/audio/ui_click.wav?v=2.0.0-cache1', spin:'assets/audio/v3/spin_start.wav?v=3.0.0-alpha1', reel:'assets/audio/v3/reel_motion.wav?v=3.0.0-alpha1',
+  stop1:'assets/audio/v3/reel_stop_1.wav?v=3.0.0-alpha1', stop2:'assets/audio/v3/reel_stop_2.wav?v=3.0.0-alpha1', stop3:'assets/audio/v3/reel_stop_3.wav?v=3.0.0-alpha1',
+  stop4:'assets/audio/v3/reel_stop_4.wav?v=3.0.0-alpha1', stop5:'assets/audio/v3/reel_stop_5.wav?v=3.0.0-alpha1',
+  coin:'assets/audio/v3/coin.wav?v=3.0.0-alpha1', lose:'assets/audio/lose.wav?v=2.0.0-cache1', anticipation:'assets/audio/anticipation.wav?v=2.0.0-cache1',
   small:'assets/audio/win_small.wav?v=2.0.0-cache1', big:'assets/audio/win_big.wav?v=2.0.0-cache1', mega:'assets/audio/win_mega.wav?v=2.0.0-cache1', epic:'assets/audio/win_epic.wav?v=2.0.0-cache1',
   jackpot:'assets/audio/jackpot.wav?v=2.0.0-cache1', bonus:'assets/audio/bonus_trigger.wav?v=2.0.0-cache1', fs:'assets/audio/free_spins.wav?v=2.0.0-cache1', level:'assets/audio/level_up.wav?v=2.0.0-cache1',
-  dragonReady:'assets/audio/dragon_ready.wav?v=2.0.0-cache1', dragonRoar:'assets/audio/dragon_roar.wav?v=2.0.0-cache1', dragonFire:'assets/audio/dragon_fire.wav?v=2.0.0-cache1'
+  dragonReady:'assets/audio/dragon_ready.wav?v=2.0.0-cache1', dragonRoar:'assets/audio/v3/dragon_roar.wav?v=3.0.0-alpha1', dragonFire:'assets/audio/v3/dragon_fire.wav?v=3.0.0-alpha1'
 };
 function init(){
   if(ac)return ac;
@@ -70,9 +70,13 @@ async function preload(){
   if(preloadPromise)return preloadPromise;
   preloadPromise=(async()=>{
     const c=init();if(!c)return;
-    await Promise.all(Object.entries(FILES).map(async([name,url])=>{
-      try{const r=await fetch(url);if(!r.ok)throw new Error(r.status);buffers.set(name,await c.decodeAudioData(await r.arrayBuffer()))}catch(e){}
-    }));
+    const entries=Object.entries(FILES);
+    // Limit concurrent decode tasks on memory-constrained phones.
+    for(let i=0;i<entries.length;i+=4){
+      await Promise.all(entries.slice(i,i+4).map(async([name,url])=>{
+        try{const r=await fetch(url);if(!r.ok)throw new Error(r.status);buffers.set(name,await c.decodeAudioData(await r.arrayBuffer()))}catch(e){}
+      }));
+    }
   })();
   return preloadPromise;
 }

@@ -9,9 +9,10 @@
 const fx=document.getElementById('fx'),ctx=fx.getContext('2d');
 const C=(window.DF&&DF.CFG)||{};
 let parts=[],running=false;
-const dpr=()=>Math.min(2,window.devicePixelRatio||1);
+const lite=()=>DF.presentation?.lite()===true;
+const dpr=()=>Math.min(lite()?1:2,window.devicePixelRatio||1);
 function size(){const d=dpr();fx.width=innerWidth*d;fx.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)}
-size();addEventListener('resize',size);
+size();addEventListener('resize',size);addEventListener('df-graphics-change',size);
 
 /* ─── Sprites, built once ─── */
 function sprite(px,paint){
@@ -54,12 +55,12 @@ if(C.IMG&&C.IMG.coin){
   im.src=C.IMG.coin;
 }
 
-function push(p){parts.push(p);if(parts.length>460)parts.splice(0,parts.length-460);if(!running)loop()}
-const reduce=()=>DF.state.settings.reduceMotion;
+function push(p){parts.push(p);const cap=lite()?80:360;if(parts.length>cap)parts.splice(0,parts.length-cap);if(!running)loop()}
+const reduce=()=>DF.state.settings.reduceMotion||DF.presentation?.reduced();
 
 /* ─── Emitters ─── */
 function burst(n,x=innerWidth/2,y=innerHeight*.42){
-  if(reduce())n=Math.min(n,8);
+  if(reduce())n=Math.min(n,8);else if(lite())n=Math.min(n,28);
   const coins=Math.round(n*.42);
   for(let i=0;i<n;i++){
     const a=-Math.PI/2+(Math.random()-.5)*2.5, sp=4+Math.random()*9;
@@ -76,7 +77,7 @@ function burst(n,x=innerWidth/2,y=innerHeight*.42){
   }
 }
 function dragonAwaken(n){
-  n=n||54; if(reduce())n=Math.min(n,10);
+  n=n||54; if(reduce())n=Math.min(n,10);else if(lite())n=Math.min(n,24);
   const x=innerWidth/2,y=innerHeight*.43;
   for(let i=0;i<n;i++){
     const a=Math.random()*Math.PI*2,sp=3+Math.random()*11;
@@ -87,7 +88,7 @@ function dragonAwaken(n){
   }
 }
 function wildTransform(x,y){
-  const n=reduce()?8:34;
+  const n=reduce()?8:lite()?14:34;
   for(let i=0;i<n;i++){
     const a=-Math.PI/2+(Math.random()-.5)*2.2,sp=3+Math.random()*8;
     push({k:'spark',x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,

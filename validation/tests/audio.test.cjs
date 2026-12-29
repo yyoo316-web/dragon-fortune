@@ -49,5 +49,5 @@ test('music and effects are routed through the same peak control bus',async()=>{
 
 test('all requested WAV files use the immutable hotfix URL, never a stale unversioned key',async()=>{
  const r=setup({musicEnabled:true});await r.a.preload();r.events.pointerdown();await tick();
- assert.ok(r.requests.length>=20);assert.ok(r.requests.every(x=>x.endsWith('.wav?v=2.0.0-cache1')));
+ assert.ok(r.requests.length>=20);assert.ok(r.requests.every(x=>/\.wav\?v=(?:2\.0\.0-cache1|3\.0\.0-alpha1)$/.test(x)));
 });
