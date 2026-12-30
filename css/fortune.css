@@ -1,0 +1,82 @@
+/* Size the content against the padded grid track, keeping both edges symmetric. */
+#bwOverlay,#bonusStage{
+  --edge:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));
+  padding: max(8px,env(safe-area-inset-top)) var(--edge) max(8px,env(safe-area-inset-bottom));
+  grid-template-columns:minmax(0,1fr);
+  overflow:auto;overscroll-behavior:contain;
+}
+#bwOverlay .bw-box{min-width:0;width:min(100%,760px);padding:6px 0;margin:auto;overflow-wrap:anywhere}
+#bwOverlay .bw-art{max-width:100%;max-height:44vh;margin:0 auto;object-position:center}
+#bwOverlay .bw-sub,#bwOverlay .bw-title,#bwOverlay .bw-tap{text-indent:var(--tracking);letter-spacing:var(--tracking)}
+#bwOverlay .bw-sub,#bwOverlay .bw-tap{--tracking:.2em;margin:9px auto 6px}
+#bwOverlay .bw-title{--tracking:.02em;line-height:1.15;font-size:clamp(24px,11vw,66px)}
+#bwOverlay .has-art .bw-title{--tracking:.12em;font-size:clamp(14px,4vw,24px)}
+#bwOverlay .bw-amt{font-size:clamp(22px,8.4vw,58px);line-height:1.12;margin:10px auto 0;font-variant-numeric:tabular-nums}
+#bwOverlay.bonus .dragon-sigil{
+  background: url('../assets/symbols/dragon.webp?v=2.0.0-cache1') center/contain no-repeat;
+  border:none;box-shadow:none;filter:drop-shadow(0 0 10px #efbc5b99);
+}
+#bwOverlay.bonus .dragon-sigil :is(span,i),#bwOverlay.bonus .dragon-sigil::before,#bwOverlay.bonus .dragon-sigil::after{display:none}
+#bonusStage{
+  background:linear-gradient(#06120dbb,#040907ed),url('../assets/bg/imperial-temple.webp?v=2.0.0-cache1') center/cover;
+  backdrop-filter:none;
+}
+#bonusStage .hns{
+  position:relative;isolation:isolate;min-width:0;width:min(100%,620px,74vh);margin:auto;
+  padding:clamp(10px,2.7vw,20px);border:1px solid transparent;border-radius:24px;
+  background:radial-gradient(ellipse at 50% 0%,#245448,#0d2923 45%,#061713 95%) padding-box,
+    linear-gradient(125deg,#81511d,#ffefad 23%,#b6873d 38%,#6c4318 58%,#ffe494 80%,#a76c26) border-box;
+  box-shadow:0 12px 42px #000b,inset 0 0 0 4px #071912,inset 0 0 0 5px #b28e4f77;
+}
+#bonusStage .hns-dragon-eyes{display:none}
+#bonusStage .hns::before{
+  content:'';display:block;margin:0 auto;width:clamp(48px,11vh,114px);aspect-ratio:1;
+  background:url('../assets/symbols/dragon.webp?v=2.0.0-cache1') center/contain no-repeat;
+  filter:drop-shadow(0 3px 6px #000);animation:royalDragonEntry .55s ease-out both;
+}
+#bonusStage h2{font:400 clamp(18px,5.8vw,34px)/1.25 var(--temple-display);letter-spacing:.015em;color:#ffe6a0;text-shadow:0 2px 3px #000;margin:0}
+#bonusStage .sub{font:500 clamp(11px,2.8vw,14px)/1.35 system-ui;letter-spacing:.02em;color:#d0e2d7;text-transform:none;margin:4px auto 12px}
+#bonusStage .hns-meters{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:0;border-block:1px solid #aa884c88;background:#00150e77}
+#bonusStage .hns-meter{min-width:0;padding:6px 2px;border:none;border-radius:0;background:none;box-shadow:none}
+#bonusStage .hns-meter+.hns-meter{border-left:1px solid #c3995355}
+#bonusStage small{font:650 10px/1.5 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#c4d5c7}
+#bonusStage .hns-meter span{font:700 clamp(16px,4.5vw,25px)/1.2 Georgia,serif;color:#ffe498;font-variant-numeric:tabular-nums}
+#bonusStage #hnsTotal{color:#fff5ce}
+#bonusStage .hns-progress b{font:600 10px/1.3 system-ui;letter-spacing:.13em;color:#f0d49d}
+#bonusStage .hns-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1vw,7px);padding:6px;background:#020c09;border-color:#c8964e99}
+#bonusStage .hns-cell{
+  min-width:0;width:100%;border-radius:14%;background:radial-gradient(ellipse at 50% 65%,#1d4236,#0b231e 75%)!important;
+  box-shadow:inset 0 2px 6px #0009;border-color:#346050!important;
+}
+#bonusStage .hns-cell:empty::before{content:'';width:24%;aspect-ratio:1;transform:rotate(45deg);border:1px solid #bdad7355;box-shadow:inset 0 0 0 3px #143429,inset 0 0 0 4px #bdad7333}
+#bonusStage .hns-cell.locked{border-color:#e4b453!important;background:radial-gradient(#a67728,#50310d 75%,#201207)!important}
+#bonusStage .hcoin{container-type:inline-size}
+#bonusStage .hcoin b{font:800 min(16cqw,17px)/1.3 system-ui;letter-spacing:0;background:#271509eb;color:#fff5c5;border-radius:6px;padding:0 .3em;text-shadow:0 1px 2px black}
+#bonusStage #hnsSpin{width:min(76%,290px);min-height:48px;padding:8px 0;margin-top:12px;font:400 20px/1.15 var(--temple-display);letter-spacing:.04em;border-radius:32px}
+#bonusStage.last-chance #hnsSpins{color:#ffa385}
+#bonusStage.last-cell .hns{border-color:#ffe295}
+@media(max-height:680px){
+  #bonusStage .hns{padding:10px}
+  #bonusStage .hns::before{width:40px}
+  #bonusStage .sub{margin:2px auto 6px}
+  #bonusStage .hns-meter{padding-block:2px}
+  #bonusStage .hns-meters,#bonusStage .hns-progress{margin-bottom:6px}
+  #bonusStage #hnsSpin{margin-top:6px}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #bonusStage .hns{width:min(100%,840px);display:grid;grid-template-columns:42% 1fr;gap:4px 10px;align-items:center}
+  #bonusStage .hns-grid{grid-column:2;grid-row:1/7;width:min(100%,135vh);justify-self:center}
+  #bonusStage .hns>*:not(.hns-grid){grid-column:1}
+  #bonusStage .hns::before{grid-column:1}
+  #bonusStage h2{font-size:clamp(16px,3vw,24px)}
+  #bonusStage .sub{font-size:11px}
+  #bonusStage #hnsSpin{justify-self:center;margin:0}
+  #bwOverlay .bw-art{max-height:36vh}
+  #bwOverlay .bw-amt,#bwOverlay .bw-title{font-size:28px;margin:3px auto}
+  #bwOverlay .dragon-sigil{width:58px;height:58px}
+  #bwOverlay .bw-box::before{display:none!important}
+}
+body.reduce-motion #bonusStage .hns::before,body.reduce-motion #bwOverlay *{animation:none}
+@media(prefers-reduced-motion:reduce){
+  #bonusStage .hns::before,#bwOverlay *,#bwOverlay::before,#bwOverlay::after{animation:none}
+}

@@ -1,6 +1,6 @@
 /* Dragon Fortune Deluxe — service worker
    Bump CACHE when any precached asset changes to force an update. */
-const CACHE = 'dfd-v2.0.0-cache1';
+const CACHE = 'dfd-v2.0.1';
 
 const ASSETS = [
   './',
@@ -12,6 +12,7 @@ const ASSETS = [
   './css/temple.css?v=2.0.0-cache1',
   './css/royal.css?v=2.0.0-cache1',
   './css/sound-motion.css?v=2.0.0-cache1',
+  './css/fortune.css?v=2.0.1',
   './assets/fonts/TradeWinds-Regular.ttf?v=2.0.0-cache1',
   './js/config.js?v=2.0.0-cache1',
   './js/save.js?v=2.0.0-cache1',
@@ -86,7 +87,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => ['dfd-v6-2-4-particles','dfd-v2.0.0-rc1'].includes(k)).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => ['dfd-v6-2-4-particles','dfd-v2.0.0-rc1','dfd-v2.0.0-cache1'].includes(k)).map(k => caches.delete(k))))
 
   );
 });
