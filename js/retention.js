@@ -231,19 +231,11 @@ function bind(){
   if(db)db.addEventListener('click',openDaily);if(qb)qb.addEventListener('click',openMissions);if(nu)nu.addEventListener('click',openMissions);if(claim)claim.addEventListener('click',claimDaily);if(mc)mc.addEventListener('click',openMomentumTarget);
 }
 function checkDateRollover(){const t=todayKey();if(t!==lastKnownDate){lastKnownDate=t;ensureMissions();syncHud();renderDaily();if($('missionsModal')&&$('missionsModal').classList.contains('show'))renderMissions()}}
-function maybeAutoOpenDaily(delay=650){
-  const ds=dailyStatus(),blocked=DF.onboarding&&DF.onboarding.isBlockingDaily&&DF.onboarding.isBlockingDaily();
-  if(ds.claimed||blocked)return;
-  setTimeout(()=>{
-    const stillBlocked=DF.onboarding&&DF.onboarding.isBlockingDaily&&DF.onboarding.isBlockingDaily();
-    if(!stillBlocked&&!document.querySelector('.modal.show')&&!$('bwOverlay').classList.contains('show'))openDaily();
-  },delay);
-}
 function boot(){
   ensureState();ensureMissions();lastKnownDate=todayKey();bind();syncHud();renderDaily();renderMissions();
-  maybeAutoOpenDaily(650);
+
   setInterval(checkDateRollover,60000);
 }
 function setXpHandler(fn){xpHandler=typeof fn==='function'?fn:null}
-DF.retention={boot,event,syncHud,renderDaily,renderMissions,renderMomentum,momentumState,rescueLowBalance,claimDaily,claimMission,claimMissionChest,claimLevelReward,onLevelChange,setXpHandler,todayKey,dailyStatus,ensureMissions,openDaily,openMissions,maybeAutoOpenDaily};
+DF.retention={boot,event,syncHud,renderDaily,renderMissions,renderMomentum,momentumState,rescueLowBalance,claimDaily,claimMission,claimMissionChest,claimLevelReward,onLevelChange,setXpHandler,todayKey,dailyStatus,ensureMissions,openDaily,openMissions};
 })();

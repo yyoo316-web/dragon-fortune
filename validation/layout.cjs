@@ -20,6 +20,24 @@ const old=fs.readFileSync(path.join(__dirname,'source/js_save_js'),'utf8');
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
   await context.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   const page=await context.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));
+  const fresh=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await fresh.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+  const first=await fresh.newPage();first.on('pageerror',e=>errs.push(e.message));
+  await first.goto(url);
+  for(let attempt=0;attempt<2;attempt++){
+    await first.waitForTimeout(950);
+    assert.deepEqual(await first.evaluate(()=>[DF.state.coins,DF.state.onboarding.phase,document.querySelectorAll('.modal.show,.coach-layer.show,.onboard-welcome.show').length,spinBtn.disabled]),[15000,'tutorial_spin',0,false]);
+    if(!attempt)await first.reload();
+  }
+  if(process.env.SHOTS)await first.screenshot({path:process.env.SHOTS+'start.png',scale:'css'});
+  await first.locator('#spinBtn').click({timeout:4000});
+  await first.waitForFunction(()=>DF.state.onboarding.complete,null,{timeout:18000});
+  await first.waitForTimeout(1050);
+  assert.ok(await first.evaluate(()=>DF.state.coins>=15000&&DF.state.stats.spins===0&&!document.querySelector('.modal.show')&&!spinBtn.disabled));
+  await first.locator('#dailyBtn').click({timeout:4000});
+  assert.ok(await first.locator('#dailyModal').isVisible());
+  console.log('PASS instant reels, single grant after reload, free tutorial, no daily interruption, optional daily gift');
+  await fresh.close();
   await page.goto(origin+'/seed');await page.evaluate(()=>{window.DF={}});await page.addScriptTag({content:old});
   await page.evaluate(()=>{const s=DF.state;Object.assign(s,{coins:98765,level:8,xp:17,betIdx:2});s.stats.spins=53;s.dragon={power:51,ready:false,activations:3};Object.assign(s.onboarding,{phase:'complete',complete:true,welcomeClaimed:true,tutorialComplete:true});s.ach.first_spin=true;s.settings.muted=true;s.retention.daily={lastClaimDate:null,streak:0,totalClaims:3};DF.save();DF.saveFlush()});
   await page.goto(url);await page.waitForFunction(()=>window.DF?.CFG?.VERSION==='2.0.1'&&DF.state?.coins===98765&&DF.engine);
@@ -36,6 +54,7 @@ const old=fs.readFileSync(path.join(__dirname,'source/js_save_js'),'utf8');
         return b.width&&(Math.abs(dx)>0.5||b.left<0||b.right>innerWidth||b.top<0||b.bottom>innerHeight)?[[el.className,dx,b.top,b.bottom]]:[];
       }));
       if(issue.length)errors.push([width,tier,issue]);
+      if(process.env.SHOTS&&width===390&&tier==='nice'){await page.waitForTimeout(1600);await page.screenshot({path:process.env.SHOTS+'nice.png',scale:'css'})}
       if(process.env.SHOTS&&width===390&&tier==='big'){await page.waitForTimeout(1750);await page.screenshot({path:process.env.SHOTS+'win.png',scale:'css'});}
       await page.evaluate(()=>bwOverlay.click());
     }

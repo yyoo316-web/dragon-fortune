@@ -4,7 +4,7 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),old=fs.readFileSync(path.join(__dirname,'source/js_save_js'),'utf8'),legacySW=fs.readFileSync(path.join(__dirname,'source/legacy_sw.js'),'utf8');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.wav':'audio/wav','.png':'image/png','.ttf':'font/ttf'};
-const samplePaths=['assets/audio/spin_start.wav','assets/audio/reel_motion.wav','assets/audio/dragon_roar.wav','assets/audio/temple_music.wav','assets/symbols/dragon.webp','assets/symbols/A.webp','assets/bg/imperial-temple.webp'];
+const samplePaths=['assets/audio/v3/spin_start.wav','assets/audio/v3/reel_motion.wav','assets/audio/v3/dragon_roar.wav','assets/audio/temple_music.wav','assets/symbols/dragon.webp','assets/symbols/A.webp','assets/bg/imperial-temple.webp'];
 const version='?v=2.0.0-cache1',hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 (async()=>{
  let legacy=true;
@@ -49,7 +49,7 @@ const version='?v=2.0.0-cache1',hash=b=>crypto.createHash('sha256').update(b).di
   await hold.close();await page.close();
   const reopened=await context.newPage();await reopened.goto(url);await reopened.waitForFunction(()=>window.DF?.state?.coins===98765);
   await reopened.evaluate(async()=>{await navigator.serviceWorker.ready});await reopened.reload();await reopened.waitForFunction(()=>navigator.serviceWorker.controller&&window.DF?.state?.coins===98765);
-  const final=await reopened.evaluate(async()=>{const r=await fetch('assets/audio/spin_start.wav?v=2.0.0-cache1');const b=await r.arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')});
+  const final=await reopened.evaluate(async()=>{const r=await fetch('assets/audio/v3/spin_start.wav?v=2.0.0-cache1');const b=await r.arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')});
   assert.equal(final,hash(fs.readFileSync(path.join(root,samplePaths[0]))));assert.deepEqual(errs,[]);
   console.log('PASS closed and reopened game retains coins and exact new sound.');
  }finally{if(browser)await browser.close();server.close()}

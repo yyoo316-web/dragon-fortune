@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="css/temple.css?v=2.0.0-cache1" id="templeCss">
 <link rel="stylesheet" href="css/royal.css?v=2.0.0-cache1" id="royalCss">
 <link rel="stylesheet" href="css/sound-motion.css?v=2.0.0-cache1" id="soundMotionCss">
-<link rel="stylesheet" href="css/fortune.css?v=2.0.1">
+<link rel="stylesheet" href="css/fortune.css?v=2.0.1-preview2">
 <script>if(location.search.indexOf("lift=0")>-1){document.getElementById("liftCss").disabled=true;}</script>
 </head>
 <body>
@@ -109,6 +109,7 @@
       <button class="spin-btn" id="spinBtn">Spin</button>
       <button class="pill-btn small" id="autoBtn">AUTO</button>
       </div>
+<button hidden id="onboardSkip">Skip free demo</button>
 <div class="status" id="status">20 lines · 4+ coins = HOLD &amp; SPIN · lotus 1·3·5 = FREE SPINS</div>
     </div>
   </div>
@@ -155,31 +156,6 @@
 </div>
 
 
-<!-- Surgery 06: First 5 Minutes Experience -->
-<div class="onboard-welcome" id="onboardWelcome" role="dialog" aria-modal="true" aria-label="Welcome to Dragon Fortune Deluxe" aria-hidden="true">
-  <div class="onboard-welcome-card">
-    <div class="ow-halo" aria-hidden="true"></div>
-    <img class="ow-dragon" src="assets/symbols/dragon.webp?v=2.0.0-cache1" alt="">
-    <div class="ow-kicker">ENTER THE IMPERIAL FORTUNE</div>
-    <h2>Dragon Fortune</h2>
-    <div class="ow-deluxe">DELUXE</div>
-    <p class="ow-copy">A free-play social slot adventure. Virtual coins only — no real-money wagering or cash prizes.</p>
-    <div class="ow-reward"><span>WELCOME BLESSING</span><b><i id="onboardWelcomeCoins">5,000</i> COINS</b><small>+ <i id="onboardWelcomePower">20%</i> STARTER DRAGON POWER</small></div>
-    <button class="ow-start" id="onboardStart">CLAIM &amp; START</button>
-    <button class="ow-skip" id="onboardSkip">Claim bonus &amp; skip tutorial</button>
-  </div>
-</div>
-
-<div class="coach-layer" id="onboardCoach" aria-live="polite" aria-hidden="true">
-  <div class="coach-focus" id="coachFocus" aria-hidden="true"></div>
-  <div class="coach-card" id="coachCard">
-    <div class="coach-step" id="coachStep">1 OF 4</div>
-    <h3 id="coachTitle">YOUR FIRST SPIN IS FREE</h3>
-    <p id="coachCopy"></p>
-    <button id="coachNext">NEXT</button>
-  </div>
-</div>
-
 <!-- Big win overlay -->
 <div class="overlay" id="bwOverlay" role="dialog" aria-modal="true" aria-label="Win celebration">
   <div class="bw-box">
@@ -217,8 +193,8 @@
 <!-- Hold & Spin bonus -->
 <div class="bonus-stage" id="bonusStage" role="dialog" aria-modal="true" aria-label="Hold and Spin bonus">
   <div class="hns">
-    <div class="hns-dragon-eyes" aria-hidden="true"><i></i><i></i></div>
-    <h2>Dragon Hold &amp; Spin</h2>
+    <div class="bonus-crest" aria-hidden="true"></div>
+    <h2>Hold &amp; Spin</h2>
     <div class="sub">Coins lock and reset your spins. Fill all 15 to win the Grand.</div>
     <div class="hns-meters">
       <div class="hns-meter"><small>Respins</small><span id="hnsSpins">3</span></div>
@@ -327,16 +303,16 @@
 <script src="js/config.js?v=2.0.1"></script>
 <script src="js/save.js?v=2.0.0-cache1"></script>
 <script src="js/analytics.js?v=2.0.0-cache1"></script>
-<script src="js/audio.js?v=2.0.0-cache1"></script>
+<script src="js/audio.js?v=2.0.1-preview2"></script>
 <script src="js/fx.js?v=2.0.0-cache1"></script>
 <script src="js/ui.js?v=2.0.0-cache1"></script>
 <script src="js/achievements.js?v=2.0.0-cache1"></script>
 <script src="js/engine.js?v=2.0.0-cache1"></script>
 <script src="js/dragon.js?v=2.0.0-cache1"></script>
-<script src="js/bonus.js?v=2.0.0-cache1"></script>
+<script src="js/bonus.js?v=2.0.1-preview2"></script>
 <script src="js/monetize.js?v=2.0.0-cache1"></script>
-<script src="js/onboarding.js?v=2.0.0-cache1"></script>
-<script src="js/retention.js?v=2.0.0-cache1"></script>
+<script src="js/onboarding.js?v=2.0.1-preview2"></script>
+<script src="js/retention.js?v=2.0.1-preview2"></script>
 <script src="js/main.js?v=2.0.0-cache1"></script>
 </body>
 </html>

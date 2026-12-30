@@ -8,13 +8,13 @@ let ac=null, master=null, musicGain=null, musicSource=null, reelSource=null, mus
 const buffers=new Map();
 let preloadPromise=null;
 const FILES={
-  click:'assets/audio/ui_click.wav?v=2.0.0-cache1', spin:'assets/audio/spin_start.wav?v=2.0.0-cache1', reel:'assets/audio/reel_motion.wav?v=2.0.0-cache1',
-  stop1:'assets/audio/reel_stop_1.wav?v=2.0.0-cache1', stop2:'assets/audio/reel_stop_2.wav?v=2.0.0-cache1', stop3:'assets/audio/reel_stop_3.wav?v=2.0.0-cache1',
-  stop4:'assets/audio/reel_stop_4.wav?v=2.0.0-cache1', stop5:'assets/audio/reel_stop_5.wav?v=2.0.0-cache1',
-  coin:'assets/audio/coin.wav?v=2.0.0-cache1', lose:'assets/audio/lose.wav?v=2.0.0-cache1', anticipation:'assets/audio/anticipation.wav?v=2.0.0-cache1',
+  click:'assets/audio/ui_click.wav?v=2.0.0-cache1', spin:'assets/audio/v3/spin_start.wav?v=2.0.0-cache1', reel:'assets/audio/v3/reel_motion.wav?v=2.0.0-cache1',
+  stop1:'assets/audio/v3/reel_stop_1.wav?v=2.0.0-cache1', stop2:'assets/audio/v3/reel_stop_2.wav?v=2.0.0-cache1', stop3:'assets/audio/v3/reel_stop_3.wav?v=2.0.0-cache1',
+  stop4:'assets/audio/v3/reel_stop_4.wav?v=2.0.0-cache1', stop5:'assets/audio/v3/reel_stop_5.wav?v=2.0.0-cache1',
+  coin:'assets/audio/v3/coin.wav?v=2.0.0-cache1', lose:'assets/audio/lose.wav?v=2.0.0-cache1', anticipation:'assets/audio/anticipation.wav?v=2.0.0-cache1',
   small:'assets/audio/win_small.wav?v=2.0.0-cache1', big:'assets/audio/win_big.wav?v=2.0.0-cache1', mega:'assets/audio/win_mega.wav?v=2.0.0-cache1', epic:'assets/audio/win_epic.wav?v=2.0.0-cache1',
   jackpot:'assets/audio/jackpot.wav?v=2.0.0-cache1', bonus:'assets/audio/bonus_trigger.wav?v=2.0.0-cache1', fs:'assets/audio/free_spins.wav?v=2.0.0-cache1', level:'assets/audio/level_up.wav?v=2.0.0-cache1',
-  dragonReady:'assets/audio/dragon_ready.wav?v=2.0.0-cache1', dragonRoar:'assets/audio/dragon_roar.wav?v=2.0.0-cache1', dragonFire:'assets/audio/dragon_fire.wav?v=2.0.0-cache1'
+  dragonReady:'assets/audio/dragon_ready.wav?v=2.0.0-cache1', dragonRoar:'assets/audio/v3/dragon_roar.wav?v=2.0.0-cache1', dragonFire:'assets/audio/v3/dragon_fire.wav?v=2.0.0-cache1'
 };
 function init(){
   if(ac)return ac;
@@ -92,7 +92,7 @@ function noise(d=.15,v=.05,dl=0,fq=900){if(off())return;try{const c=init();if(!c
   const g=c.createGain();g.gain.value=v;src.connect(f);f.connect(g);g.connect(master);src.start(s)}catch(e){}}
 function coinClink(dl=0,v=.09){if(!play('coin',{volume:Math.min(1,v/.09),delay:dl})){const f=1900+Math.random()*900;tone(f,.09,'triangle',v,dl);tone(f*1.51,.07,'triangle',v*.6,dl+.005)}}
 function coinShower(n,sp=1.4){for(let i=0;i<n;i++)coinClink(Math.random()*sp,.045+Math.random()*.04)}
-function leverSnd(){if(!play('spin',{volume:.92})){noise(.22,.12,0,430);sweep(180,70,.25,'sawtooth',.07)}}
+function leverSnd(){play('dragonFire',{volume:.23,rate:1.28});if(!play('spin',{volume:.92})){noise(.22,.12,0,430);sweep(180,70,.25,'sawtooth',.07)}}
 function stopSnd(i){if(!play('stop'+(i+1),{volume:.9})){noise(.09,.13,0,600+i*200);tone(300+i*140,.08,'square',.08);tone(85,.13,'sine',.15)}}
 function riser(d=1.1){if(!play('anticipation',{volume:.4}))tone(220,.15,'sine',.025)}
 function winTune(big=false){if(!play(big?'big':'small',{volume:big?1:.86})){
@@ -102,14 +102,20 @@ function winTier(tier){
   const vol=tier==='small'?0.82:tier==='nice'?0.98:1;
   if(!play(name,{volume:vol,rate:tier==='nice'?0.96:1}))winTune(['big','mega','epic','jackpot'].includes(tier));
   if(tier==='nice'){coinShower(7,.55);sweep(720,1320,.34,'triangle',.025)}
-  if(tier==='bonus')coinShower(12,.85);
+  if(tier==='bonus'){
+    play('dragonRoar',{volume:.48,rate:1.08,delay:.06});
+    play('level',{volume:.6,delay:.58});coinShower(12,.85);
+  }
 }
 function jackpotTune(){if(!play('jackpot',{volume:1})){winTune(true);coinShower(20,1.8)}}
 function fsTune(){if(!play('fs',{volume:.96}))winTune(true)}
 function levelTune(){if(!play('level',{volume:.92}))winTune(false)}
 function loseSnd(){if(!play('lose',{volume:.7}))sweep(240,130,.4,'sawtooth',.045)}
 function click(){if(!play('click',{volume:.7}))tone(720,.06,'square',.06)}
-function bonusTrigger(){if(!play('bonus',{volume:1}))riser(.9)}
+function bonusTrigger(){
+  if(!play('bonus',{volume:.76}))riser(.9);
+  play('dragonRoar',{volume:.72,delay:.16});
+}
 function dragonReady(){if(!play('dragonReady',{volume:.92}))riser(.72)}
 function dragonRoar(){if(!play('dragonRoar',{volume:1})){noise(.7,.12,0,180);sweep(120,64,.75,'sawtooth',.08)}}
 function dragonFire(){if(!play('dragonFire',{volume:.86})){noise(.55,.1,0,1200);sweep(900,260,.48,'sawtooth',.05)}}

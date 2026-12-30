@@ -63,7 +63,7 @@ function runBonus(seedCount){
         A.haptic([35,45,65]);
       }
     };
-    const prog=document.createElement('div');
+    const prog=gridEl.parentNode.querySelector('.hns-progress')||document.createElement('div');
     prog.className='hns-progress';prog.innerHTML='<i></i><b></b>';
     if(!gridEl.previousElementSibling||!gridEl.previousElementSibling.classList.contains('hns-progress'))
       gridEl.parentNode.insertBefore(prog,gridEl);
@@ -105,7 +105,7 @@ function runBonus(seedCount){
     btn.onclick=()=>{
       if(busy||finished)return;
       busy=true;btn.disabled=true;
-      A.leverSnd();A.sweep(200,90,.6,'sawtooth',.05);A.haptic(25);
+      A.leverSnd();A.play('reel',{volume:.52,rate:1.12});A.haptic(25);
       const empties=[];
       cells.forEach((v,i)=>{if(!v)empties.push(i)});
       const cellEls=[...gridEl.children];
@@ -132,7 +132,7 @@ function runBonus(seedCount){
       const FINAL = turbo?(pressure?260:170):(pressure?900:660);
       const lastK = order.length-1;
       const stopOf = k => HOLD + k*STEP + (k===lastK?FINAL:0);
-      const totalRun = stopOf(lastK);
+
 
       /* Phase 1 — every empty cell becomes a small vertical reel and starts scrolling */
       order.forEach((i,k)=>{
@@ -147,13 +147,11 @@ function runBonus(seedCount){
         });
       });
 
-      /* running "spin" hum while coins are in motion */
-      let humAt=0;
-      while(humAt<totalRun-120){A.tone(320+Math.random()*60,.08,'sawtooth',.015,humAt/1000);humAt+=140;}
+
 
       function resolveCell(i,v,k){
         const el=cellEls[i];
-        A.tone(760+k*38,.06,'square',.045);
+        A.play('stop'+(1+k%5),{volume:.48});
         if(v){
           cells[i]=v;landed++;
           el.className='hns-cell locked';
@@ -176,7 +174,7 @@ function runBonus(seedCount){
         }else{
           el.classList.remove('final-tease');
           el.className='hns-cell';el.innerHTML='';
-          A.tone(180,.16,'sine',.05);
+
         }
       }
 
@@ -206,7 +204,7 @@ function runBonus(seedCount){
       }, stopOf(lastK)+PAUSE);
     };
     busy=false;btn.disabled=false;
-    stage.classList.remove('dragon-pressure','last-cell');stage.classList.add('show');(A.bonusTrigger?A.bonusTrigger():A.riser(.9));A.haptic([40,50,40]);draw();
+    stage.classList.remove('dragon-pressure','last-cell','last-chance');stage.classList.add('show');A.play('dragonFire',{volume:.62});A.haptic([40,50,40]);draw();
   });
 }
 DF.bonus={runBonus};

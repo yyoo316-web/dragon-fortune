@@ -1,0 +1,36 @@
+name: Android UX preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [preview/android-ux-1230]
+
+jobs:
+  web-tests:
+    if: github.ref_name == 'preview/android-ux-1230'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run unit, cache, and migration tests
+        run: |
+          node --test validation/tests/*.cjs validation/cache.test.cjs
+          node validation/audit.cjs ../js/save.js
+      - name: Install browser testing dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Run mobile browser smoke test
+        run: node validation/browser-smoke.cjs
+      - run: node validation/stale-media.cjs
+      - run: SHOTS=after node validation/layout.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-preview
+          path: after*.png
+
