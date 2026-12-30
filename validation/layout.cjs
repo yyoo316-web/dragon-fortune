@@ -1,0 +1,57 @@
+'use strict';
+const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.wav':'audio/wav','.png':'image/png','.ttf':'font/ttf'};
+const old=fs.readFileSync(path.join(__dirname,'source/js_save_js'),'utf8');
+(async()=>{
+ const server=http.createServer((req,res)=>{
+  const u=new URL(req.url,'http://127.0.0.1');
+  if(u.pathname==='/seed'){res.setHeader('content-type','text/html');return res.end('<!doctype html><title>Synthetic data only</title>');}
+  if(!u.pathname.startsWith('/dragon-fortune/')){res.statusCode=404;return res.end();}
+  let file=path.join(root,u.pathname.slice('/dragon-fortune/'.length)||'index.html');
+  if(!file.startsWith(root+'/')||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;return res.end();}
+  res.setHeader('content-type',mime[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port,url=origin+'/dragon-fortune/index.html';
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+  await context.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+  const page=await context.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));
+  await page.goto(origin+'/seed');await page.evaluate(()=>{window.DF={}});await page.addScriptTag({content:old});
+  await page.evaluate(()=>{const s=DF.state;Object.assign(s,{coins:98765,level:8,xp:17,betIdx:2});s.stats.spins=53;s.dragon={power:51,ready:false,activations:3};Object.assign(s.onboarding,{phase:'complete',complete:true,welcomeClaimed:true,tutorialComplete:true});s.ach.first_spin=true;s.settings.muted=true;s.retention.daily={lastClaimDate:null,streak:0,totalClaims:3};DF.save();DF.saveFlush()});
+  await page.goto(url);await page.waitForFunction(()=>window.DF?.CFG?.VERSION==='2.0.0'&&DF.state?.coins===98765&&DF.engine);
+  await page.addStyleTag({content:'.modal,.onboard{display:none!important} #bwOverlay *, #bonusStage * {animation:none!important}'});
+  const dims=[[320,568],[360,640],[375,667],[390,844],[412,915],[432,960],[600,800],[800,1280],[1024,1366],[640,360],[915,412],[1280,800]];
+  const errors=[];
+  for(const [width,height] of dims){
+    await page.setViewportSize({width,height});
+    for(const tier of ['nice','big','mega','epic','jackpot','bonus']){
+      await page.evaluate(t=>{DF.ui.showWinTier(t,1234567)},tier);
+      await page.evaluate(async()=>{if(bwArt.src) await bwArt.decode(); await document.fonts.ready;});
+      const issue=await page.evaluate(()=>[bwTitle,bwAmt,bwArt,document.querySelector('.bw-tap')].flatMap(el=>{
+        const b=el.getBoundingClientRect(),dx=b.x+b.width/2-innerWidth/2;
+        return b.width&&(Math.abs(dx)>0.5||b.left<0||b.right>innerWidth||b.top<0||b.bottom>innerHeight)?[[el.className,dx,b.top,b.bottom]]:[];
+      }));
+      if(issue.length)errors.push([width,tier,issue]);
+      if(process.env.SHOTS&&width===390&&tier==='big')await page.screenshot({path:process.env.SHOTS+'win.png',scale:'css'});
+      await page.evaluate(()=>bwOverlay.click());
+    }
+  }
+  await page.evaluate(()=>{DF.bonus.runBonus(7)});
+  for(const [width,height] of dims){
+    await page.setViewportSize({width,height});
+    const issue=await page.evaluate(()=>[hnsSpin,hnsGrid,document.querySelector('.hns')].flatMap(el=>{
+      const b=el.getBoundingClientRect(),dx=b.x+b.width/2-innerWidth/2;
+      return Math.abs(dx)>0.5||b.left<0||b.right>innerWidth||b.top<0||b.bottom>innerHeight?[[el.className,dx,b.top,b.bottom]]:[];
+    }));
+    if(issue.length)errors.push([width,'hold',issue]);
+    if(process.env.SHOTS&&[390,640].includes(width))await page.screenshot({path:process.env.SHOTS+width+'.png',scale:'css'});
+  }
+  console.log(errors.length,'layout errors',JSON.stringify(errors.slice(0,2)),JSON.stringify(errors.slice(-2)));
+  assert.equal(errors.length,0);assert.deepEqual(errs,[]);
+  console.log('PASS 6 win tiers and bonus on '+dims.length+' viewports');
+ }finally{await browser?.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
