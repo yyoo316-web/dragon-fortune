@@ -24,7 +24,6 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.62.1
           npx playwright install --with-deps chromium
-      - name: Run mobile browser smoke test
       - run: SHOTS=before node validation/layout.cjs
       - uses: actions/upload-artifact@v4
         if: always()
