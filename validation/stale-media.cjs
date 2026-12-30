@@ -34,7 +34,7 @@ const version='?v=2.0.0-cache1',hash=b=>crypto.createHash('sha256').update(b).di
   await page.evaluate(()=>{const s=DF.state;Object.assign(s,{coins:98765,level:8,xp:17});s.stats.spins=53;s.dragon={power:51,ready:false,activations:3};Object.assign(s.onboarding,{phase:'complete',complete:true,welcomeClaimed:true,tutorialComplete:true});s.settings.musicEnabled=true;s.settings.muted=false;DF.save();DF.saveFlush()});
   legacy=false;
   const requested=new Set();page.on('request',r=>{const u=new URL(r.url());if(u.pathname.includes('/assets/'))requested.add(u.pathname+u.search)});
-  await page.goto(url);await page.waitForFunction(()=>window.DF?.CFG?.VERSION==='2.0.0'&&DF.state?.coins===98765&&DF.engine);
+  await page.goto(url);await page.waitForFunction(()=>window.DF?.CFG?.VERSION==='2.0.1'&&DF.state?.coins===98765&&DF.engine);
   assert.equal(await page.evaluate(()=>!!navigator.serviceWorker.controller),true);
   await page.evaluate(async()=>{await DF.audio.preload()});
   // Verify exact shipped bytes for new sound, music, graphics even before worker activation.
