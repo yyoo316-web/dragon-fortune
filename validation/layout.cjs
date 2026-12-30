@@ -64,10 +64,10 @@ const old=fs.readFileSync(path.join(__dirname,'source/js_save_js'),'utf8');
       if(!hnsSpin.disabled){hnsSpin.click();hnsSpin.click()}
       await new Promise(r=>setTimeout(r,120));
     }
-    const result={delta:DF.state.coins-initial,tracked:DF.state.stats.totalWon-won,shown:bwOverlay.classList.contains('show')};
+    const result={balance:DF.state.coins,initial,delta:DF.state.coins-initial,tracked:DF.state.stats.totalWon-won,shown:bwOverlay.classList.contains('show')};
     bwOverlay.click();return result
   });
-  assert.ok(paid.shown&&paid.delta>0&&paid.delta===paid.tracked,JSON.stringify(paid));
+  assert.ok(paid.shown&&paid.delta>0&&paid.balance===paid.initial+paid.tracked,JSON.stringify(paid));
   console.log('Bonus payout tracked',paid);
   console.log(errors.length,'layout errors',JSON.stringify(errors.slice(0,2)),JSON.stringify(errors.slice(-2)));
   assert.equal(errors.length,0);assert.deepEqual(errs,[]);
