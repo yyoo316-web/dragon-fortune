@@ -41,6 +41,40 @@ const old=fs.readFileSync(path.join(__dirname,'source/js_save_js'),'utf8');
   await page.goto(origin+'/seed');await page.evaluate(()=>{window.DF={}});await page.addScriptTag({content:old});
   await page.evaluate(()=>{const s=DF.state;Object.assign(s,{coins:98765,level:8,xp:17,betIdx:2});s.stats.spins=53;s.dragon={power:51,ready:false,activations:3};Object.assign(s.onboarding,{phase:'complete',complete:true,welcomeClaimed:true,tutorialComplete:true});s.ach.first_spin=true;s.settings.muted=true;s.retention.daily={lastClaimDate:null,streak:0,totalClaims:3};DF.save();DF.saveFlush()});
   await page.goto(url);await page.waitForFunction(()=>window.DF?.CFG?.VERSION==='2.0.1'&&DF.state?.coins===98765&&DF.engine);
+  // Samsung-size CSS viewports. Exercise real entrance, glow, pan and dismissal.
+  const checkBig=async (width,height,baseline)=>{
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>{DF.ui.showWinTier('big',1234567)});
+    const data=await page.evaluate(async()=>{
+      await bwArt.decode();await document.fonts.ready;
+      const samples=[];
+      const start=performance.now();
+      while(performance.now()-start<1300){
+        await new Promise(requestAnimationFrame);
+        const a=bwArt.getBoundingClientRect(),b=bwAmt.getBoundingClientRect();
+        const pad=parseFloat(getComputedStyle(bwArt).paddingRight)*a.width/bwArt.offsetWidth;
+        const axis=visualViewport.width/2+visualViewport.offsetLeft;
+        samples.push([Math.abs(a.left+a.width/2-axis),Math.abs(b.left+b.width/2-axis),Math.abs(a.left+(a.width-pad)*457/900-axis)]);
+      }
+      bwOverlay.scrollLeft=48;
+      const drift=bwOverlay.scrollLeft;
+      bwOverlay.scrollLeft=0;
+      return {frames:samples.length,drift,max:samples[0].map((_,i)=>Math.max(...samples.map(x=>x[i])))};
+    });
+    console.log('BIG axis',width,height,baseline?'old':'new',JSON.stringify(data));
+    if(!baseline){
+      assert.ok(data.frames>=3&&data.drift===0&&data.max.every(x=>x<0.55),JSON.stringify(data));
+    }
+    if(width===360&&process.env.SHOTS){
+      await page.waitForTimeout(660);
+      await page.screenshot({path:process.env.SHOTS+(baseline?'prior':'fixed')+'.png',scale:'css'});
+    }
+    await page.evaluate(()=>bwOverlay.click());
+  };
+  const oldRules=await page.addStyleTag({content:'#bwOverlay{overflow:auto;grid-template-rows:auto}#bwOverlay .bw-box{margin:auto}#bwOverlay.big .bw-art{padding:0;width:min(84vw,640px)}'});
+  await checkBig(360,780,true);
+  await oldRules.evaluate(el=>el.remove());
+  for(const [w,h] of [[360,780],[384,854],[412,915],[780,360]])await checkBig(w,h,false);
   await page.addStyleTag({content:'.modal,.onboard{display:none!important} #bwOverlay *, #bonusStage * {animation:none!important}'});
   const dims=[[320,568],[360,640],[375,667],[390,844],[412,915],[432,960],[600,800],[800,1280],[1024,1366],[640,360],[915,412],[1280,800]];
   const errors=[];

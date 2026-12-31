@@ -1,11 +1,11 @@
 /* Dragon Fortune Deluxe — service worker
    Bump CACHE when any precached asset changes to force an update. */
-const CACHE = 'dfd-v2.0.1-preview2';
+const CACHE = 'dfd-v2.0.1-preview3';
 
 const ASSETS = [
   './',
   './index.html',
-  './assets/bg/dragon-v3.webp?v=2.0.1-preview2',
+  './assets/bg/dragon-v3.webp?v=2.0.1-preview3',
   './manifest.json',
   './css/game.css?v=2.0.0-cache1',
   './css/v6-lift.css?v=2.0.0-cache1',
@@ -13,21 +13,21 @@ const ASSETS = [
   './css/temple.css?v=2.0.0-cache1',
   './css/royal.css?v=2.0.0-cache1',
   './css/sound-motion.css?v=2.0.0-cache1',
-  './css/fortune.css?v=2.0.1-preview2',
+  './css/fortune.css?v=2.0.1-preview3',
   './assets/fonts/TradeWinds-Regular.ttf?v=2.0.0-cache1',
   './js/config.js?v=2.0.1',
   './js/save.js?v=2.0.0-cache1',
   './js/analytics.js?v=2.0.0-cache1',
-  './js/audio.js?v=2.0.1-preview2',
+  './js/audio.js?v=2.0.1-preview3',
   './js/fx.js?v=2.0.0-cache1',
   './js/ui.js?v=2.0.0-cache1',
   './js/achievements.js?v=2.0.0-cache1',
   './js/engine.js?v=2.0.0-cache1',
   './js/dragon.js?v=2.0.0-cache1',
-  './js/bonus.js?v=2.0.1-preview2',
+  './js/bonus.js?v=2.0.1-preview3',
   './js/monetize.js?v=2.0.0-cache1',
-  './js/onboarding.js?v=2.0.1-preview2',
-  './js/retention.js?v=2.0.1-preview2',
+  './js/onboarding.js?v=2.0.1-preview3',
+  './js/retention.js?v=2.0.1-preview3',
   './js/main.js?v=2.0.0-cache1',
   './assets/frame0.webp?v=2.0.0-cache1',
   './assets/wins/big-win.webp?v=2.0.0-cache1',
@@ -88,7 +88,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => ['dfd-v6-2-4-particles','dfd-v2.0.0-rc1','dfd-v2.0.0-cache1','dfd-v2.0.1'].includes(k)).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => ['dfd-v6-2-4-particles','dfd-v2.0.0-rc1','dfd-v2.0.0-cache1','dfd-v2.0.1','dfd-v2.0.1-preview2'].includes(k)).map(k => caches.delete(k))))
 
   );
 });

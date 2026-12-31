@@ -91,7 +91,7 @@ body.reduce-motion #bonusStage .bonus-crest,body.reduce-motion #bwOverlay *{anim
 #bonusStage .bonus-crest{
  width:100%;height:clamp(66px,14vh,162px);aspect-ratio:auto;
  border-radius:14px 14px 0 0;border-bottom:1px solid #dba74b;
- background:linear-gradient(90deg,transparent 32%,#20020166 59%,#24050388),url('../assets/bg/dragon-v3.webp?v=2.0.1-preview2') left 36%/cover no-repeat;
+ background:linear-gradient(90deg,transparent 32%,#20020166 59%,#24050388),url('../assets/bg/dragon-v3.webp?v=2.0.1-preview3') left 36%/cover no-repeat;
 }
 #bonusStage h2{position:relative;margin-top:clamp(-162px,-14vh,-66px);height:clamp(66px,14vh,162px);width:56%;margin-left:auto;display:grid;align-content:center;font-size:clamp(17px,5.3vw,32px);color:#ffe89a}
 #bonusStage h2::before{content:'DRAGON';font:700 10px/1.7 system-ui;letter-spacing:.35em;color:#f4c97b}
@@ -116,3 +116,24 @@ body.reduce-motion #bonusStage .bonus-crest,body.reduce-motion #bwOverlay *{anim
 }
 body.reduce-motion #bonusStage .hns-cell.locked::after{display:none}
 @media(prefers-reduced-motion:reduce){#bonusStage .hns-cell.locked::after{display:none}}
+
+/* Win layers must not be pannable. The oversized rotating light rays used
+   to extend the scroll area beyond both edges of the viewport. */
+#bwOverlay {
+  overflow:hidden;
+  overflow:clip;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  touch-action:manipulation;
+}
+#bwOverlay .bw-box{
+  max-width:100%;justify-self:center;align-self:center;
+  margin:0;transform-origin:50% 50%;text-align:center;
+}
+#bwOverlay .bw-art{margin-inline:auto;transform-origin:50% 50%}
+#bwOverlay.big .bw-art{
+  /* Center the gold lettering (x ~457 of 900), not the ribbon tips.
+     Keep the animated box on the same axis as the counter. */
+  width:min(84vw,640px,78vh);
+  box-sizing:border-box;
+  padding-inline-end:min(1.3vw,10px,1.2vh);
+}

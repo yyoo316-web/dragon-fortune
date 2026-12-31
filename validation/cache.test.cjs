@@ -26,13 +26,13 @@ test('install caches all files and activate clears only the verified predecessor
  const r=harness();await r.caches.open('dfd-v6-2-4-particles');await r.caches.open('dfd-v2.0.0-rc1');await r.caches.open('dfd-v2.0.0-cache1');await r.caches.open('unrelated-cache');
  await r.lifecycle('install');await r.lifecycle('activate');
  assert.equal(r.maps.has('dfd-v6-2-4-particles'),false);assert.equal(r.maps.has('dfd-v2.0.0-rc1'),false);assert.equal(r.maps.has('unrelated-cache'),true);
- assert.equal(r.maps.has('dfd-v2.0.0-cache1'),false);assert.ok(r.maps.get('dfd-v2.0.1-preview2').size>=68);
+ assert.equal(r.maps.has('dfd-v2.0.0-cache1'),false);assert.ok(r.maps.get('dfd-v2.0.1-preview3').size>=68);
 });
 test('offline reload and versioned scripts come from candidate cache only',async()=>{
  const r=harness();await r.lifecycle('install');const other=await r.caches.open('unrelated-cache');await other.put('./js/save.js?v=2.0.0-cache1',r.response('wrong'));
  r.goOffline();assert.equal((await r.request('./index.html','navigate')).body,'./index.html');assert.equal((await r.request('./js/save.js?v=2.0.0-cache1')).body,'./js/save.js');
 });
-test('same origin old and new shell cache keys are distinct',()=>assert.match(sw,/const CACHE = 'dfd-v2\.0\.1-preview2'/));
+test('same origin old and new shell cache keys are distinct',()=>assert.match(sw,/const CACHE = 'dfd-v2\.0\.1-preview3'/));
 
 test('old cache entries cannot mask versioned audio and symbol URLs',async()=>{
  const r=harness();const old=await r.caches.open('dfd-v6-2-4-particles');
