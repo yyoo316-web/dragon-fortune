@@ -1,0 +1,21 @@
+name: iOS audio recovery verification
+on:
+  push:
+    branches: [preview/ios-audio-recovery-2.0.0]
+  workflow_dispatch:
+jobs:
+  verify:
+    if: github.ref_name == 'preview/ios-audio-recovery-2.0.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test validation/ios-audio-recovery/tests/audio.test.cjs
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium webkit
+      - run: node validation/ios-audio-recovery/tests/browser-engine.cjs
