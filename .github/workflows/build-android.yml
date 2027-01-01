@@ -3,11 +3,11 @@ name: Build Android App Bundle (targetSdk 36)
 on:
   workflow_dispatch:
   push:
-    branches: [release/android-2.0.1]
+    branches: [release/android-2.0.2]
 
 jobs:
   web-tests:
-    if: github.ref_name == 'release/android-2.0.1'
+    if: github.ref_name == 'release/android-2.0.2'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,7 +36,7 @@ jobs:
 
   build:
     needs: web-tests
-    if: github.ref_name == 'release/android-2.0.1'
+    if: github.ref_name == 'release/android-2.0.2'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -53,7 +53,7 @@ jobs:
           assert m['host']=='yyoo316-web.github.io'
           assert m['startUrl']=='/dragon-fortune/index.html'
           assert m['signingKey']['alias']=='my-key-alias'
-          assert m['appVersion']=='2.0.1'
+          assert m['appVersion']=='2.0.2'
           assert m['appVersionCode']==v['candidateVersionCode']
           assert 5<=v['highestPlayVersionCode']<m['appVersionCode']<=2100000000
           PYVERIFY
@@ -128,7 +128,7 @@ jobs:
           assert expected in [x.replace(':','').lower() for x in aab], 'AAB signer is not the registered upload key'
           assert "name='com.lidia.dragonfortune'" in b
           assert "versionCode='%s'" % m['appVersionCode'] in b
-          assert "versionName='2.0.1'" in b
+          assert "versionName='2.0.2'" in b
           PYVERIFY
           sha256sum app-release-bundle.aab app-release-signed.apk > SHA256SUMS.txt
 
