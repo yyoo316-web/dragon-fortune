@@ -31,6 +31,16 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
   assert.equal(await page.evaluate(()=>DF.audio.play('spin')),true);
   assert.equal(await page.evaluate(()=>DF.audio.play('dragonRoar')),true);
   console.log('PASS WAV assets decoded by Web Audio');
+  // Actual browser AudioContext lifecycle: force a closed device, then use
+  // the same test/recovery button a player can press after sleep.
+  await page.evaluate(async()=>{window.closedTestContext=DF.audio.init();await closedTestContext.close()});
+  await page.locator('#settingsBtn').click();
+  await page.locator('#audioCheckBtn').click();
+  await page.waitForFunction(()=>audioCheckStatus.textContent.includes('Test started'),null,{timeout:5000});
+  assert.equal(await page.evaluate(()=>DF.audio.init()!==closedTestContext&&DF.audio.init().state==='running'),true);
+  assert.equal(await page.evaluate(()=>DF.audio.play('spin')),true);
+  await page.locator('#settingsModal .close-x').click();
+  console.log('PASS actual Web Audio context closed and recovered on player gesture; TEST SOUND started');
   await page.evaluate(()=>{DF.state.settings.turbo=true;DF.state.settings.muted=true;DF.save();DF.saveFlush()});
   // Test actual animations for Samsung-like widths, and assert no overlay panning.
   for(const [w,h] of [[360,780],[384,854],[412,915],[780,360]]){

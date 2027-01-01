@@ -1,6 +1,6 @@
 /* Dragon Fortune Deluxe — service worker
    Bump CACHE when any precached asset changes to force an update. */
-const CACHE = 'dfd-v2.0.2-rc1';
+const CACHE = 'dfd-v2.0.2-rc2';
 
 const ASSETS = [
   './',
@@ -21,7 +21,7 @@ const ASSETS = [
   './js/config.js?v=2.0.2-rc1',
   './js/save.js?v=2.0.2-rc1',
   './js/analytics.js?v=2.0.2-rc1',
-  './js/audio.js?v=2.0.2-rc1',
+  './js/audio.js?v=2.0.2-rc2',
   './js/fx.js?v=2.0.2-rc1',
   './js/ui.js?v=2.0.2-rc1',
   './js/achievements.js?v=2.0.2-rc1',
@@ -31,7 +31,7 @@ const ASSETS = [
   './js/monetize.js?v=2.0.2-rc1',
   './js/onboarding.js?v=2.0.2-rc1',
   './js/retention.js?v=2.0.2-rc1',
-  './js/main.js?v=2.0.2-rc1',
+  './js/main.js?v=2.0.2-rc2',
   './assets/frame0.webp?v=2.0.2-rc1',
   './assets/wins/big-win.webp?v=2.0.2-rc1',
   './assets/wins/mega-win.webp?v=2.0.2-rc1',
@@ -91,7 +91,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => ['dfd-v6-2-4-particles','dfd-v2.0.0-rc1','dfd-v2.0.0-cache1','dfd-v2.0.1','dfd-v2.0.1-preview2','dfd-v2.0.1-preview3'].includes(k)).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => ['dfd-v6-2-4-particles','dfd-v2.0.0-rc1','dfd-v2.0.0-cache1','dfd-v2.0.1','dfd-v2.0.1-preview2','dfd-v2.0.1-preview3','dfd-v2.0.2-rc1'].includes(k)).map(k => caches.delete(k))))
 
   );
 });
