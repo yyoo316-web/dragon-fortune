@@ -4,7 +4,7 @@
 const C=DF.CFG, St=DF.state, A=DF.audio;
 const $=id=>document.getElementById(id);
 const fmt=v=>Math.round(v).toLocaleString('en-US');
-const fmtCoins=v=>fmt(v);
+const fmtCoins=v=>v.toLocaleString('en-US',{maximumFractionDigits:3});
 /* legacy alias retained so v5 modules do not render dollar signs */
 const fmtM=v=>fmtCoins(v);
 const bet=()=>C.BETS[St.betIdx];
@@ -24,10 +24,10 @@ function nextAch(){const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true
   el.classList.add('show');A.levelTune?A.levelTune():A.winTune(false);A.haptic([30,40,30]);DF.fx.burst(18,innerWidth/2,70);setTimeout(()=>{el.classList.remove('show');setTimeout(nextAch,450)},2600)}
 function floatWin(n,tier='win'){const d=document.createElement('div');d.className='float-win '+tier;d.textContent='+'+fmtCoins(n);document.querySelector('.control').appendChild(d);setTimeout(()=>d.remove(),tier==='return'?1050:1500)}
 const WIN_ART={
-  big:'assets/wins/big-win.webp?v=2.0.0-cache1',
-  mega:'assets/wins/mega-win.webp?v=2.0.0-cache1',
-  epic:'assets/wins/epic-win.webp?v=2.0.0-cache1',
-  jackpot:'assets/wins/jackpot.webp?v=2.0.0-cache1'
+  big:'assets/wins/big-win.webp?v=2.0.2-rc1',
+  mega:'assets/wins/mega-win.webp?v=2.0.2-rc1',
+  epic:'assets/wins/epic-win.webp?v=2.0.2-rc1',
+  jackpot:'assets/wins/jackpot.webp?v=2.0.2-rc1'
 };
 const WIN_TIER={
   nice:{title:'NICE WIN',sub:'FORTUNE FAVORS YOU',duration:2600,particles:34,haptic:[24,30,35]},
@@ -48,11 +48,13 @@ function showWinTier(tier,amount,titleOverride=null){
       else{art.removeAttribute('src');art.style.display='none'}
     }
     t.textContent=titleOverride||c.title;sub.textContent=c.sub;a.textContent='0';
-    let cur=0,done=false;const target=Math.max(0,Math.round(amount));const frames=tier==='epic'||tier==='jackpot'?110:tier==='mega'?90:tier==='nice'?54:72;const step=Math.max(1,Math.ceil(target/frames));
-    A.winTier?A.winTier(tier):A.winTune(true);A.haptic(c.haptic);DF.fx.burst(c.particles);
+    let cur=0,done=false;const target=Math.max(0,amount);const frames=tier==='epic'||tier==='jackpot'?110:tier==='mega'?90:tier==='nice'?54:72;const step=Math.max(1,Math.ceil(target/frames));
+    A.winTier?A.winTier(tier):A.winTune(true);A.haptic(c.haptic);
+    const bounds=ov.getBoundingClientRect();
+    DF.fx.burst(c.particles,bounds.left+bounds.width/2,bounds.top+bounds.height/2);
     const iv=setInterval(()=>{cur=Math.min(target,cur+step);a.textContent=fmtCoins(cur);if(cur>=target)clearInterval(iv)},22);
-    const close=()=>{if(done)return;done=true;clearInterval(iv);a.textContent=fmtCoins(target);ov.className='overlay';ov.removeEventListener('click',close);res()};
-    ov.addEventListener('click',close);setTimeout(close,c.duration);
+    const close=()=>{if(done)return;done=true;clearTimeout(expiry);clearInterval(iv);a.textContent=fmtCoins(target);ov.className='overlay';ov.removeEventListener('click',close);res()};
+    ov.addEventListener('click',close);const expiry=setTimeout(close,c.duration);
   });
 }
 /* compatibility wrapper for existing bonus/free-spin paths */

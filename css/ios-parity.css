@@ -1,0 +1,163 @@
+/* Shared iOS 2.0.0 visual reference, adapted to Android viewport. */
+html { background: #0a0d0c; }
+body { padding-top: max(7px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.modal { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.ios-privacy { font-size:12px; line-height:1.5; color:#e7d8b3; margin:12px 0; text-align:left; }
+.ios-privacy summary { cursor:pointer; min-height:44px; display:flex; align-items:center; }
+/* Preserve the reel height contract and keep a comfortable tablet playing area. */
+@media (min-width:768px) and (min-height:760px) {
+  :root { --cellH: 104px; }
+  .stage { max-width: 710px; }
+}
+@media (orientation:landscape) and (max-height:650px) {
+  body { min-height:100dvh; }
+  .stage { margin-inline:auto; }
+}
+
+/* Canvas backing store is scaled by devicePixelRatio in fx.js, coordinates are CSS pixels. */
+#fx{width:100%;height:100%}
+#bwOverlay{
+ --sx:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --sy:max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+ padding:var(--sy) var(--sx);
+ grid-template: minmax(0,1fr) / minmax(0,1fr);
+ place-items:center;
+}
+#bwOverlay .bw-box{
+ width:100%;max-width:740px;min-width:0;padding:0;margin:0;
+ display:flex;flex-direction:column;align-items:center;
+ text-align:center;transform-origin:center;animation:ios-win-in .48s ease-out;
+}
+@keyframes ios-win-in{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+#bwOverlay .bw-box>*{max-width:100%;margin-inline:auto;transform-origin:50% 50%;text-align:center}
+#bwOverlay .bw-box .bw-art{width:96%;height:min(37vh,51vw,360px);object-position:center;margin:0 auto;animation:ios-win-in .56s ease-out}
+#bwOverlay .bw-box::before{width:min(12vw,8vh,84px);margin:0 auto}
+#bwOverlay .bw-sub{margin:6px auto;letter-spacing:.23em;text-indent:.23em;font-size:clamp(8px,1.45vh,13px)}
+#bwOverlay .bw-title{letter-spacing:.025em;text-indent:.025em;line-height:1.12;font-size:clamp(21px,min(7vw,7vh),58px);overflow-wrap:anywhere}
+#bwOverlay .has-art .bw-title{font-size:clamp(12px,min(4vw,3vh),24px);letter-spacing:.13em;text-indent:.13em}
+#bwOverlay .bw-amt{line-height:1.12;font-size:min(10vw,9vh,72px);margin:8px auto 0;white-space:nowrap}
+#bwOverlay .bw-coin-label{padding:0;text-indent:.48em}
+#bwOverlay .bw-tap{margin:12px auto 0;letter-spacing:.2em;text-indent:.2em}
+#bwOverlay .dragon-sigil{margin-inline:auto}
+#bwOverlay.show::after{background:radial-gradient(circle at center,#ffefaa36,transparent 35%)}
+@media(max-height:540px){
+ #bwOverlay .bw-box .bw-art{height:29vh}
+ #bwOverlay .bw-box::before{display:none}
+ #bwOverlay .bw-amt,#bwOverlay .bw-tap,#bwOverlay .bw-sub{margin:3px auto}
+ #bwOverlay .bw-tap{font-size:9px}
+}
+body.reduce-motion #bwOverlay *,body.reduce-motion #bwOverlay::before,body.reduce-motion #bwOverlay::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){#bwOverlay *,#bwOverlay::before,#bwOverlay::after{animation:none!important}}
+
+/* iOS victory medal */
+#bwOverlay .dragon-sigil::before,#bwOverlay .dragon-sigil::after{content:none}
+#bwOverlay .dragon-sigil span{display:none}
+#bwOverlay .dragon-sigil,
+#bwOverlay.epic .bw-box::before,#bwOverlay.jackpot .bw-box::before{
+ border-radius:50%;border-color:transparent;
+ background:
+ radial-gradient(circle,transparent 56%,#380e08a6 61%,#ffda78 62%,#743509 64%,transparent 65%),
+ url("../assets/symbols/dragon.webp?v=2.0.2-rc1") 90% 0/157% auto no-repeat,
+ radial-gradient(circle at 50% 50%,#973713,#380907 59%,transparent 60%),
+ conic-gradient(from 15deg,#ffca58,#fff8bf,#a24d0b,#ffe49b,#863705,#ffbd40,#fff6bc,#ae570d,#ffca58);
+ background-origin:border-box;
+ box-shadow:inset 0 1px 1px #fff9bb,inset 0 -2px 2px #713006,0 0 13px #ffb53566;
+ filter:none;pointer-events:none
+}
+/* Art-only tiers use free space above the artwork. */
+@media(min-height:541px){
+ #bwOverlay:is(.big,.mega) .has-art .dragon-sigil{
+  display:block;position:absolute;inset-inline:0;bottom:100%;
+  width:min(74px,10vh);height:min(74px,10vh)
+ }
+}
+
+/* Tablet viewport only. engine.cellH() reads the raw custom property as pixels. */
+@media (min-width: 744px) and (min-height: 700px) {
+ :root { --cellH:104px; --pad-type:clamp(13px,1.55vmin,17px) }
+ body .stage { width:95%;max-width:1040px;gap:clamp(6px,.8vh,12px);margin-block:auto }
+ .stage .temple-hero {height:clamp(138px,16vh,235px)}
+ .stage .temple-hero .brand h1 {font-size:min(4.6vw,50px)}
+ .stage .temple-hero .brand .sub {font-size:13px}
+ .stage .temple-hero .icon-btn {width:48px;height:48px;font-size:22px}
+ body .stage>.jackpots .jp {min-height:6vh}
+ body .stage>.jackpots .jp .tag {font-size:var(--pad-type)}
+ body .stage>.jackpots .jp .amt {font-size:clamp(19px,2.5vmin,28px)}
+ body .stage>.dragon-power {min-height:4vh}
+ body .stage>.dragon-power .dp-head :is(span,b),body .stage>.dragon-power .dp-ready,
+ body .stage>.fs-banner :is(b,.fs-meter),body .stage>.machine .status,
+ body .stage>.machine .meters .meter small,body .stage>.machine .bet-lbl,
+ body .stage>.retention-dock :is(small,b),body .stage>details:is(.paytable,.progress-panel) summary {font-size:var(--pad-type)}
+ body .stage>.dragon-power .dp-track {height:10px}
+ body .stage>.machine .meters .meter {min-height:5vh;padding:8px 12px}
+ body .stage>.machine .meters .meter b:is(#mBalance,#mWin) {font-size:clamp(22px,3vmin,32px);font-variant-numeric:tabular-nums}
+ body .stage>.machine .control {gap:9px;padding:10px}
+ body .stage>.machine .play-controls {gap:12px}
+ body .stage>.machine .bet-row {grid-template-rows:26px 48px}
+ body .stage>.machine #betVal {font-size:20px}
+ body .stage>.machine #spinBtn {min-height:max(78px,7.5vh);font-size:clamp(38px,5vmin,56px)}
+ body .stage>.machine #autoBtn {max-width:125px;min-height:54px;font-size:20px}
+ body .stage>.retention-dock .retention-btn,body .stage>details summary {min-height:max(44px,4.1vh);padding:10px}
+ body .stage>footer {font-size:clamp(11px,1.28vmin,14px)}
+ #bonusStage .dt-vault {background-size:cover}
+ body #bwOverlay .bw-box {max-width:min(90vw,1020px)}
+ body #bwOverlay .bw-box .bw-art {height:min(36vh,49vw);object-fit:contain}
+ body #bwOverlay .bw-amt {font-size:min(10vw,9vh,100px)}
+ body #bwOverlay .bw-sub,body #bwOverlay .bw-tap {font-size:var(--pad-type)}
+ body #dragonAwaken .dragon-awaken-core img {width:min(31vmin,315px);height:min(31vmin,315px);object-fit:contain}
+ body #dragonAwaken .dragon-awaken-ring {width:calc(min(31vmin,315px) + 26px)}
+}
+@media (min-width:744px) and (min-height:1050px) and (orientation:portrait) {
+ :root {--cellH:125px}
+}
+@media (min-width:900px) and (min-height:1200px) and (orientation:portrait) {
+ :root {--cellH:148px}
+ body #bonusStage {--u:min(.89vw,.55vh,8.6px)}
+}
+@media (min-width:1000px) and (min-height:1320px) and (orientation:portrait) {
+ :root {--cellH:162px}
+}
+@media (min-width:1000px) and (min-height:700px) and (orientation:landscape) {
+ :root {--cellH:128px}
+ body .stage {display:grid;width:97%;max-width:1580px;grid-template-columns:28fr 72fr;
+  column-gap:1.4vw;align-content:center;min-height:calc(100dvh - 65px)}
+ .stage>* {grid-column:1;min-width:0}
+ .stage>.machine {grid-column:2;grid-row:1/10;align-self:center;position:sticky;top:max(12px,env(safe-area-inset-top))}
+ .stage .temple-hero {height:12vw;min-height:130px}
+ .stage .temple-hero .brand h1 {font-size:2vw}
+ .stage .temple-hero .brand .sub {font-size:10px}
+ .stage .temple-hero .icon-btn {width:44px;height:44px}
+ body .stage>.jackpots {grid-template-columns:repeat(2,minmax(0,1fr))}
+ body .stage>.jackpots .jp {min-height:8vh}
+ body .stage>.dragon-power {grid-template-columns:1fr;gap:7px;padding:10px}
+ body .stage>.retention-dock {grid-template-columns:1fr}
+ body .stage>.machine .control {padding:14px;gap:12px}
+ body .stage>.machine #spinBtn {min-height:10vh}
+ body #bonusStage {--u:min(.54vw,.75vh,8.6px)}
+}
+@media (min-width:1120px) and (min-height:810px) and (orientation:landscape) {
+ :root {--cellH:146px}
+}
+@media (min-width:1250px) and (min-height:930px) and (orientation:landscape) {
+ :root {--cellH:178px}
+}
+@media (min-width:744px) and (min-height:700px) and (orientation:portrait) {
+ body .stage {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .stage>* {grid-column:1/-1;min-width:0}
+ .stage>details:not([open]) {grid-column:auto}
+ .stage .temple-hero {height:clamp(138px,14.5vh,220px)}
+ body .stage>.jackpots .jp {min-height:5vh}
+ body .stage>.machine .meters .meter {min-height:4vh}
+ body .stage>.machine .control {padding:7px;gap:6px}
+ body .stage>details summary {min-height:44px}
+}
+
+/* Prevent rotating artwork from creating a horizontally scrollable overlay. */
+#bwOverlay{overflow:hidden;overflow:clip;touch-action:manipulation}
+#bwOverlay .bw-box{justify-self:center;align-self:center}
+#bwOverlay.big .bw-box .bw-art{width:min(96%,740px);box-sizing:border-box}
+/* Correct the slightly off-axis lettering within the original 900px-wide art. */
+#bwOverlay.big .bw-box .bw-art{object-position:calc(50% - 2px) center}
+#bwOverlay .bw-box .bw-amt{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+body.reduce-motion #bonusStage *,body.reduce-motion #bonusStage::before {animation:none!important;transition:none!important}
+body.reduce-motion #bonusStage .dt-curtain{display:none!important}

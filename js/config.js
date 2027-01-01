@@ -12,16 +12,16 @@
 const A='assets/symbols/';
 window.DF=window.DF||{};
 DF.CFG={
-  VERSION:'2.0.1',
+  VERSION:'2.0.2',
   MATH_PROFILE:'EVENT_DENSITY_97_V62',
   RETENTION_PROFILE:'RETURN_LOOP_S05',
   ONBOARDING_PROFILE:'FIRST_5_MIN_S06',
   ANALYTICS_PROFILE:'FUNNEL_S07',
   ENGAGEMENT_PROFILE:'MOMENTUM_S08',
   IMG:{
-    dragon:A+'dragon.webp?v=2.0.0-cache1',lion:A+'lion.webp?v=2.0.0-cache1',turtle:A+'turtle.webp?v=2.0.0-cache1',
-    koi:A+'koi.webp?v=2.0.0-cache1',lotus:A+'lotus.webp?v=2.0.0-cache1',ingot:A+'ingot.webp?v=2.0.0-cache1',
-    coin:A+'coin.webp?v=2.0.0-cache1',A:A+'A.webp?v=2.0.0-cache1',K:A+'K.webp?v=2.0.0-cache1',Q:A+'Q.webp?v=2.0.0-cache1',J:A+'J.webp?v=2.0.0-cache1',T:A+'T.webp?v=2.0.0-cache1'
+    dragon:A+'dragon.webp?v=2.0.2-rc1',lion:A+'lion.webp?v=2.0.2-rc1',turtle:A+'turtle.webp?v=2.0.2-rc1',
+    koi:A+'koi.webp?v=2.0.2-rc1',lotus:A+'lotus.webp?v=2.0.2-rc1',ingot:A+'ingot.webp?v=2.0.2-rc1',
+    coin:A+'coin.webp?v=2.0.2-rc1',A:A+'A.webp?v=2.0.2-rc1',K:A+'K.webp?v=2.0.2-rc1',Q:A+'Q.webp?v=2.0.2-rc1',J:A+'J.webp?v=2.0.2-rc1',T:A+'T.webp?v=2.0.2-rc1'
   },
   SYM:{
     DRAGON:{img:'dragon',name:'Golden Dragon'},

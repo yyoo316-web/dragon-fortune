@@ -21,7 +21,7 @@ function sync(){
   const wrap=$('dragonPower'),fill=$('dragonPowerFill'),txt=$('dragonPowerPct'),ready=$('dragonPowerReady');
   if(fill)fill.style.width=pct+'%';
   if(txt)txt.textContent=pct+'%';
-  if(wrap)wrap.classList.toggle('ready',!!St.dragon.ready);
+  hero?.classList.toggle('aw-ready',!!St.dragon.ready);if(wrap)wrap.classList.toggle('ready',!!St.dragon.ready);
   if(ready)ready.classList.toggle('show',!!St.dragon.ready);
 }
 function naturalCount(g){
@@ -49,27 +49,98 @@ function prepare(rawGrid,isFree=false){
   DF.save();sync();if(DF.analytics)DF.analytics.track('dragon_awaken',{activation_no:St.dragon.activations,wilds:wildCells.length,level:St.level||1});
   return{active:true,rawGrid,grid:finalGrid,wildCells};
 }
-async function reveal(plan,engine){
-  if(!plan||!plan.active)return;
-  const ov=$('dragonAwaken');
-  if(ov){ov.classList.add('show');ov.setAttribute('aria-hidden','false')}
-  if(A.dragonRoar)A.dragonRoar();else A.riser(1.05);
-  if(DF.fx.dragonAwaken)DF.fx.dragonAwaken(58);
-  A.haptic([45,45,70]);
-  await new Promise(r=>setTimeout(r,St.settings.reduceMotion?260:720));
-  for(const c of plan.wildCells){
-    if(engine&&engine.applyTransform)engine.applyTransform(plan.grid,[c]);
-    const cell=engine&&engine.getCell?engine.getCell(c.r,c.w):null;
-    if(cell){
-      const rc=cell.getBoundingClientRect();
-      if(DF.fx.wildTransform)DF.fx.wildTransform(rc.left+rc.width/2,rc.top+rc.height/2);
+// Injected inside dragon.js. Only read the plan selected by prepare().
+const hero=document.querySelector('.temple-hero');
+function alignEye(){
+  if(!hero)return;
+  // The 1500x500 temple is cover-positioned at 50% 48%.
+  const w=hero.clientWidth,h=hero.clientHeight,k=Math.max(w/1500,h/500);
+  hero.style.setProperty('--iris-x',((w-1500*k)*.5+305*k)+'px');
+  hero.style.setProperty('--iris-y',((h-500*k)*.48+136*k)+'px');
+}
+if(hero){
+  alignEye();
+  if(window.ResizeObserver)new ResizeObserver(alignEye).observe(hero);
+  else addEventListener('resize',alignEye);
+}
+const quietMotion=()=>St.settings.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const waitForLight=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function centerOf(el){
+  const b=el.getBoundingClientRect();
+  return [b.left+b.width/2,b.top+b.height/2];
+}
+function flashSky(layer){
+  const [cx,cy]=centerOf(layer.querySelector('img'));
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','aw-sky');svg.setAttribute('aria-hidden','true');
+  for(let i=0;i<6;i++){
+    const angle=(i+.25)*Math.PI/3;
+    const bolt=document.createElementNS(svg.namespaceURI,'path');
+    let path='M'+cx+' '+cy;
+    for(let j=1;j<=12;j++){
+      const r=j*Math.min(innerWidth,innerHeight)*.052;
+      const offset=Math.sin(j*4+i)*15;
+      path+=' L'+(cx+r*Math.cos(angle)-offset*Math.sin(angle))+' '+(cy+r*Math.sin(angle)+offset*Math.cos(angle));
     }
-    if(A.dragonFire)A.dragonFire();
-    A.haptic([22,18,42]);
-    await new Promise(r=>setTimeout(r,St.settings.reduceMotion?80:240));
+    bolt.setAttribute('d',path);bolt.setAttribute('pathLength','1');
+    bolt.style.animationDelay=(i%3)*70+'ms';svg.append(bolt);
   }
-  await new Promise(r=>setTimeout(r,St.settings.reduceMotion?120:420));
-  if(ov){ov.classList.remove('show');ov.setAttribute('aria-hidden','true')}
+  layer.prepend(svg);
+  return svg;
+}
+async function channelEnergy(layer,cell,ms){
+  const [x,y]=centerOf(layer.querySelector('img'));
+  const [tx,ty]=centerOf(cell);
+  const bend=tx<x?65:-65;
+  const trail=[];
+  try{
+    for(let i=0;i<9;i++){
+      const spark=document.createElement('i');
+      spark.className='aw-spark';
+      layer.append(spark);trail.push(spark);
+      const frames=Array.from({length:17},(_,j)=>{
+        const t=j/16,arc=4*t*(1-t);
+        return {transform:'translate3d('+(x+(tx-x)*t+bend*arc)+'px,'+(y+(ty-y)*t-72*arc)+'px,0) scale('+(1-i*.095)+')',opacity:1-i*.09};
+      });
+      spark.animate(frames,{delay:i*ms*.032,duration:ms*.744,fill:'forwards',easing:'ease-in-out'});
+    }
+    await waitForLight(ms);
+  }finally{trail.forEach(el=>el.remove())}
+}
+async function reveal(plan,engine){
+  if(!plan?.active)return;
+  const layer=$('dragonAwaken'),simple=quietMotion(),turbo=St.settings.turbo;
+  let sky;
+  layer.classList.add('show');
+  layer.setAttribute('aria-hidden','false');
+  try{
+    A.dragonRoar();A.haptic('heavy');
+    if(!simple){
+      sky=flashSky(layer);
+      DF.fx.dragonAwaken(46);
+    }
+    await waitForLight(simple?230:turbo?350:790);
+    layer.classList.add('aw-flight');
+    for(const c of plan.wildCells){
+      const target=engine.getCell(c.r,c.w);
+      if(target){
+        const box=target.getBoundingClientRect();
+        if(box.bottom>innerHeight-15||box.top<20)target.scrollIntoView({block:'center',behavior:'instant'});
+      }
+      A.dragonFire();
+      if(!simple&&target){
+        try{await channelEnergy(layer,target,turbo?270:530)}catch{ /* Keep the selected outcome if WAAPI is unavailable. */ }
+      }
+      engine.applyTransform(plan.grid,[c]);
+      const hit=engine.getCell(c.r,c.w);
+      if(hit&&!simple)DF.fx.wildTransform(...centerOf(hit));
+      A.haptic([22,18,42]);
+    }
+    await waitForLight(simple?100:turbo?150:390);
+  }finally{
+    sky?.remove();layer.classList.remove('show','aw-flight');
+    layer.setAttribute('aria-hidden','true');
+  }
   DF.ach.check('dragon_power');
   U.setStatus('DRAGON WILD UNLEASHED','dragon');
 }

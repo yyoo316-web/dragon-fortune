@@ -140,21 +140,18 @@ async function spinOnce(isFree=false,opts={}){
     const wf=$('winflash');wf.classList.remove('go');void wf.offsetWidth;wf.classList.add('go');
   }
 
-  /* hold & spin */
+  // Commit line credits before entering the resumable bonus.
+  if(lineWin>0){St.coins+=lineWin;St.stats.totalWon+=lineWin;if(lineWin>St.stats.biggestWin)St.stats.biggestWin=lineWin;DF.save();}
+  /* Dragon Treasure */
   let bonusWin=0;
   if(!tutorial&&coinsFound.length>=C.BONUS_TRIGGER){
     St.stats.bonuses++;DF.ach.check('bonus');if(!isFree&&DF.retention)DF.retention.event('bonus');if(!isFree&&DF.analytics)DF.analytics.track('hold_spin_trigger',{seed_coins:coinsFound.length,spin_no:St.stats.spins});
-    U.setStatus('FORTUNE COINS! DRAGON HOLD & SPIN!','win');(A.bonusTrigger?A.bonusTrigger():A.riser(1.2));
-    await new Promise(r=>setTimeout(r,St.settings.turbo?600:1300));
+    U.setStatus('DRAGON TREASURE BONUS','win');
     bonusWin=await DF.bonus.runBonus(coinsFound.length);
   }
 
   /* line win payout */
   if(lineWin>0){
-    St.coins+=lineWin;
-    St.stats.totalWon+=lineWin;
-    if(lineWin>St.stats.biggestWin)St.stats.biggestWin=lineWin;
-    DF.save();
     const x=lineWin/bet;lastWinX=x;
     DF.ach.check('win',{mult:x});
     if(!isFree&&!tutorial&&DF.retention){DF.retention.event('win');if(x>=2)DF.retention.event('good_win')}
@@ -175,6 +172,7 @@ async function spinOnce(isFree=false,opts={}){
   DF.ach.check('balance');
   if(fs.active)fs.total+=lineWin+bonusWin;
   U.ui(lineWin+bonusWin);
+  if(dragonPlan.active)U.setStatus('WILD ×'+dragonPlan.wildCells.length+' · +'+(C.DRAGON_POWER.xpBonus||0)+' XP · SPIN WIN '+U.fmtM(lineWin+bonusWin),'dragon');
   if(!tutorial&&DF.dragon)DF.dragon.charge(rawGrid,isFree);
   if(!isFree&&!tutorial&&DF.analytics)DF.analytics.notePaidSpin({spinNo:St.stats.spins,bet,lineWin,bonusWin,totalReturn:lineWin+bonusWin,bonus:bonusWin>0,freeSpins:fsHit,dragon:dragonPlan.active,nearMiss:!!nearMiss});
   if(!tutorial&&DF.retention)DF.retention.syncHud();
@@ -190,11 +188,11 @@ async function spinOnce(isFree=false,opts={}){
       await startFreeSpins();
     }
   }
-  if(tutorial&&DF.onboarding)DF.onboarding.afterTutorialSpin({lineWin,bonusWin,total:lineWin+bonusWin});
+  if(tutorial&&DF.onboarding)DF.onboarding.afterTutorialSpin?.({lineWin,bonusWin,total:lineWin+bonusWin});
 }
 
 async function spin(){
-  if(spinning||fs.active)return;
+  if(spinning||fs.active||St.treasureRound)return;
   const storage=DF.saveStatus?DF.saveStatus():null;
   if(storage&&(storage.blocked||(storage.error==='write-failed'&&!DF.saveFlush()))){
     auto=false;$('autoBtn').classList.remove('on');
@@ -204,7 +202,7 @@ async function spin(){
   }
   if(DF.onboarding&&DF.onboarding.blocksSpin&&DF.onboarding.blocksSpin())return;
   const tutorial=!!(DF.onboarding&&DF.onboarding.tutorialSpinPending&&DF.onboarding.tutorialSpinPending());
-  if(tutorial&&!DF.onboarding.markTutorialStart())return;
+  if(tutorial&&!DF.onboarding.markTutorialStart?.())return;
   if(!tutorial&&St.coins<C.BETS[0]){
     if(DF.retention&&DF.retention.rescueLowBalance&&DF.retention.rescueLowBalance())return;
     U.openModal('storeModal');U.toast('Out of credits — check the coin shop');return
@@ -324,14 +322,14 @@ function buildPaytable(){
     }).join('')
     +`<div class="row"><img src="${C.IMG.coin}" alt="">
        <span class="nm">Fortune Coin ×${C.BONUS_TRIGGER}+ anywhere</span>
-       <span class="pay">HOLD &amp; SPIN</span></div>`
+       <span class="pay">DRAGON TREASURE</span></div>`
     +`<div class="row"><img src="${C.IMG.lotus}" alt="">
        <span class="nm">Sacred Lotus on reels 1·3·5</span>
        <span class="pay">${C.FS.count} FREE SPINS ×${C.FS.mult}</span></div>`
     +`<div class="note">Pays shown at bet 10, scaled to your bet, 3 / 4 / 5 of a kind from the leftmost reel
        across 20 fixed lines. Pairs pay from the left (Dragon 1×; Lion, Turtle and Koi 0.20×; Lotus and Ingot 0.12×);
        2 Fortune Coins anywhere return 0.12× bet and 3 return 0.40×.
-       Collect ${C.BONUS_TRIGGER}+ Fortune Coins to enter Hold &amp; Spin: coins lock in place, landing a coin
+       Collect ${C.BONUS_TRIGGER}+ Fortune Coins to enter Dragon Treasure Bonus: coins lock in place, landing a coin
        resets respins to 3, and filling all 15 positions awards the Grand. Land a Sacred Lotus on reels
        1, 3 and 5 to win ${C.FS.count} free spins with all wins doubled — retriggers add +${C.FS.retrigger}.
        Free-play only — credits have no cash value.</div>`;
@@ -361,6 +359,10 @@ U.ui(0);
 if(DF.dragon)DF.dragon.sync();
 if(DF.onboarding)DF.onboarding.boot();
 if(DF.retention)DF.retention.boot();
+if(St.treasureRound){
+  spinning=true;$('spinBtn').disabled=true;
+  DF.bonus.runBonus().then(()=>{spinning=false;$('spinBtn').disabled=false;U.ui()}).catch(()=>{U.setStatus('Saved bonus needs recovery — progress preserved');U.toast('Please contact support before resetting progress.')});
+}
 $('footVer').textContent='DRAGON FORTUNE DELUXE v'+C.VERSION+' · FREE-PLAY SOCIAL GAME';
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
