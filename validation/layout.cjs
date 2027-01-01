@@ -31,6 +31,16 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
   assert.equal(await page.evaluate(()=>DF.audio.play('spin')),true);
   assert.equal(await page.evaluate(()=>DF.audio.play('dragonRoar')),true);
   console.log('PASS WAV assets decoded by Web Audio');
+  // Actual browser AudioContext lifecycle: force a closed device, then use
+  // the same test/recovery button a player can press after sleep.
+  await page.evaluate(async()=>{window.closedTestContext=DF.audio.init();await closedTestContext.close()});
+  await page.locator('#settingsBtn').click();
+  await page.locator('#audioCheckBtn').click();
+  await page.waitForFunction(()=>audioCheckStatus.textContent.includes('Test started'),null,{timeout:5000});
+  assert.equal(await page.evaluate(()=>DF.audio.init()!==closedTestContext&&DF.audio.init().state==='running'),true);
+  assert.equal(await page.evaluate(()=>DF.audio.play('spin')),true);
+  await page.locator('#settingsModal .close-x').click();
+  console.log('PASS actual Web Audio context closed and recovered on player gesture; TEST SOUND started');
   await page.evaluate(()=>{DF.state.settings.turbo=true;DF.state.settings.muted=true;DF.save();DF.saveFlush()});
   // Test actual animations for Samsung-like widths, and assert no overlay panning.
   for(const [w,h] of [[360,780],[384,854],[412,915],[780,360]]){
@@ -100,6 +110,32 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
   await page.reload();await page.waitForFunction(()=>window.DF?.state?.coins>0);assert.equal(await page.evaluate(()=>DF.state.coins),paid.balance);
   assert.equal(await page.evaluate(()=>!!DF.state.treasureRound),false);
   console.log('PASS bonus paid exactly once through reload',JSON.stringify(paid));
+  // Trigger the real Spin button, including the actual Dragon Power path.
+  const base=await page.evaluate(()=>{
+    const S=DF.state,C=DF.CFG,E=DF.engine;
+    S.settings.turbo=true;S.settings.muted=true;S.settings.reduceMotion=false;
+    S.dragon.power=100;S.dragon.ready=true;DF.dragon.sync();
+    // Fixture only: predetermined non-bonus board. Production generator is unchanged.
+    E.generateOutcome=()=>C.ONBOARDING.tutorialGrid.map(col=>col.slice());
+    const prepare=DF.dragon.prepare;
+    DF.dragon.prepare=(...a)=>{const plan=prepare(...a);window.testDragonPlan=plan;return plan};
+    return {coins:S.coins,bet:DF.ui.bet(),spins:S.stats.spins,xp:S.xp,level:S.level,activations:S.dragon.activations};
+  });
+  await page.locator('#spinBtn').click();
+  await page.waitForFunction(()=>window.testDragonPlan?.active);
+  await page.waitForFunction(()=>dragonAwaken.classList.contains('show'),null,{timeout:20000});
+  if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'awakening.png',scale:'css'});
+  await page.waitForFunction(()=>!spinBtn.disabled,null,{timeout:20000});
+  const actual=await page.evaluate(()=>({
+   coins:DF.state.coins,spins:DF.state.stats.spins,xp:DF.state.xp,level:DF.state.level,
+   activations:DF.state.dragon.activations,wilds:window.testDragonPlan.wildCells.length,
+   payout:DF.engine.evaluate(window.testDragonPlan.grid).total,perSpin:DF.CFG.XP.perSpin,dragonXP:DF.CFG.DRAGON_POWER.xpBonus
+  }));
+  assert.equal(actual.wilds,1);assert.equal(actual.activations,base.activations+1);assert.equal(actual.spins,base.spins+1);
+  assert.equal(actual.level,base.level);assert.equal(actual.xp,base.xp+actual.perSpin+actual.dragonXP);
+  assert.ok(Math.abs(actual.coins-(base.coins-base.bet+actual.payout))<1e-7,JSON.stringify(actual));
+  console.log('PASS paid SPIN and Dragon Awakening: 1 Wild, unchanged bet, payout and XP',JSON.stringify(actual));
+
   console.log(layoutErrors.length,'layout errors',JSON.stringify(layoutErrors));
   assert.deepEqual(layoutErrors,[]);assert.deepEqual(errors,[]);
   console.log('PASS six win tiers and treasure on '+dims.length+' viewport sizes');

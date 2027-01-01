@@ -8,6 +8,11 @@ let ac=null, master=null, musicGain=null, musicSource=null, reelSource=null, mus
 const buffers=new Map();
 let preloadPromise=null;
 let nativeInactive=false, inVault=false;
+// AudioContext may survive device sleep in a closed, interrupted or frozen state.
+// Rebuild it on a real gesture, without touching any persisted game settings.
+let needsRecovery=false, backgroundAt=document.hidden?Date.now():null;
+let lastGestureWall=null,lastGestureClock=null,resumePending=null;
+const RECOVERY_IDLE_MS=10000, BACKGROUND_MS=2000, RESUME_TIMEOUT_MS=1500;
 const FILES={
   click:'assets/audio/ui_click.wav?v=2.0.2-rc1', spin:'assets/audio/spin_start.wav?v=2.0.2-rc1', reel:'assets/audio/reel_motion.wav?v=2.0.2-rc1',
   stop1:'assets/audio/reel_stop_1.wav?v=2.0.2-rc1', stop2:'assets/audio/reel_stop_2.wav?v=2.0.2-rc1', stop3:'assets/audio/reel_stop_3.wav?v=2.0.2-rc1',
@@ -18,6 +23,7 @@ const FILES={
   dragonReady:'assets/audio/dragon_ready.wav?v=2.0.2-rc1', dragonRoar:'assets/audio/dragon_roar.wav?v=2.0.2-rc1', dragonFire:'assets/audio/dragon_fire.wav?v=2.0.2-rc1'
 };
 function init(){
+  if(ac&&ac.state==='closed')disposeContext();
   if(ac)return ac;
   try{
     ac=new (window.AudioContext||window.webkitAudioContext)();
@@ -28,12 +34,36 @@ function init(){
       bus.threshold.value=-9;bus.knee.value=12;bus.ratio.value=4;bus.attack.value=.004;bus.release.value=.16;
       bus.connect(ac.destination);output=bus;
     }
-    master=ac.createGain();master.gain.value=St.settings.muted||document.hidden?0:St.settings.volume;master.connect(output);
+    master=ac.createGain();master.gain.value=off()?0:St.settings.volume;master.connect(output);
     musicGain=ac.createGain();musicGain.gain.value=0;musicGain.connect(output);
-  }catch(e){ac=null}
+  }catch(e){disposeContext()}
   return ac;
 }
-function resume(){const c=init();if(c&&(c.state==='suspended'||c.state==='interrupted'))c.resume().catch(()=>{})}
+function disposeContext(){
+  const old=ac;
+  stopMusic();stopReels();
+  ac=null;master=null;musicGain=null;resumePending=null;
+  // Decoded AudioBuffers are independent of AudioContexts and can be reused.
+  // In-flight decoders may fail against a closed context; preload will retry.
+  musicLoad=null;preloadPromise=null;
+  lastGestureWall=null;lastGestureClock=null;
+  if(old&&old.state!=='closed'){try{Promise.resolve(old.close()).catch(()=>{})}catch(e){}}
+}
+function resume(fromGesture=false){
+  const c=init();if(!c)return Promise.resolve(false);
+  if(c.state==='running')return Promise.resolve(true);
+  if(resumePending?.context===c&&!fromGesture)return resumePending.promise;
+  let attempt;
+  try{attempt=c.resume()}catch(e){needsRecovery=true;return Promise.resolve(false)}
+  const record={context:c,since:Date.now(),promise:null};
+  record.promise=Promise.resolve(attempt).then(()=>{
+    if(c===ac&&resumePending===record&&c.state!=='running')needsRecovery=true;
+    return c===ac&&c.state==='running';
+  },()=>{if(c===ac&&resumePending===record&&c.state!=='running')needsRecovery=true;return false})
+    .finally(()=>{if(resumePending===record)resumePending=null});
+  resumePending=record;
+  return record.promise;
+}
 function stopLoop(source){if(source){try{source.stop();source.disconnect()}catch(e){}}}
 function stopMusic(){stopLoop(musicSource);musicSource=null}
 function stopReels(){stopLoop(reelSource);reelSource=null}
@@ -46,14 +76,35 @@ async function syncMusic(){
   if(musicSource||musicLoad)return;
   try{
     if(!musicBuffer){
-      if(!musicLoad)musicLoad=loadWav(c,'assets/audio/temple_music.wav?v=2.0.2-rc1');
-      try{musicBuffer=await musicLoad}finally{musicLoad=null}
+      const pending=loadWav(c,'assets/audio/temple_music.wav?v=2.0.2-rc1');
+      musicLoad=pending;
+      try{const decoded=await pending;if(c===ac)musicBuffer=decoded}
+      finally{if(musicLoad===pending)musicLoad=null}
     }
-    if(!wantsMusic()||musicSource)return;
+    if(c!==ac||!musicBuffer||!wantsMusic()||musicSource)return;
     const src=c.createBufferSource();src.buffer=musicBuffer;src.loop=true;src.connect(musicGain);src.start();musicSource=src;
   }catch(e){}
 }
-function unlock(){unlocked=true;resume();preload();syncMusic()}
+function unlock(force=false){
+  if(document.hidden||nativeInactive)return Promise.resolve(false);
+  const now=Date.now();
+  const idle=lastGestureWall===null?0:now-lastGestureWall;
+  const elapsed=ac&&lastGestureClock!==null?Math.max(0,(ac.currentTime-lastGestureClock)*1000):idle;
+  const stalled=idle>=RECOVERY_IDLE_MS&&elapsed<idle-RECOVERY_IDLE_MS/2;
+  const timedOut=resumePending&&now-resumePending.since>=RESUME_TIMEOUT_MS;
+  const backgrounded=backgroundAt!==null&&now-backgroundAt>=BACKGROUND_MS;
+  if(force===true||needsRecovery||stalled||timedOut||backgrounded||ac?.state==='closed'){
+    disposeContext();needsRecovery=false;
+  }
+  backgroundAt=null;unlocked=true;
+  const c=init();if(!c)return Promise.resolve(false);
+  lastGestureWall=now;lastGestureClock=c.currentTime;
+  const ready=resume(true);
+  // The previous gain may have been set to zero while hidden; re-apply on
+  // every actual gesture, even if the browser skipped visibilitychange.
+  applyVolume();preload();
+  return ready;
+}
 function applyVolume(){
   if(master)master.gain.value=off()?0:St.settings.volume;
   if(off())stopReels();
@@ -64,9 +115,19 @@ function startReels(){
   const c=init(),b=buffers.get('reel');if(!c||!b)return;
   try{const src=c.createBufferSource(),g=c.createGain();src.buffer=b;src.loop=true;g.gain.value=.62;src.connect(g);g.connect(master);src.start();reelSource=src}catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{applyVolume();if(!document.hidden&&unlocked)resume()});
-addEventListener('pagehide',()=>{stopMusic();stopReels()});
-addEventListener('pageshow',()=>{if(unlocked){resume();applyVolume()}});
+function background(){if(backgroundAt===null)backgroundAt=Date.now()}
+function foreground(){
+  if(document.hidden)return;
+  if(backgroundAt!==null&&Date.now()-backgroundAt>=BACKGROUND_MS)needsRecovery=true;
+  // Recreate on the next user activation, rather than creating a blocked
+  // context on a passive focus event. Restore gains for a short interruption.
+  applyVolume();if(unlocked&&!needsRecovery)resume();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){background();applyVolume()}else foreground()});
+addEventListener('blur',background);
+addEventListener('focus',foreground);
+addEventListener('pagehide',()=>{background();stopMusic();stopReels()});
+addEventListener('pageshow',foreground);
 // Capacitor's iOS media handler can return a non-HTTP URLResponse for WAVs.
 async function loadWav(c,url){
   const response=await fetch(url);
@@ -83,11 +144,11 @@ async function preload(){
   if(!c)return;
   const pending=Object.entries(FILES).filter(([name])=>!buffers.has(name));
   if(!pending.length)return;
-  preloadPromise=Promise.all(pending.map(async([name,url])=>{
+  const batch=Promise.all(pending.map(async([name,url])=>{
     try{buffers.set(name,await loadWav(c,url))}
     catch(error){console.warn('Audio unavailable',name,String(error))}
-  })).finally(()=>{preloadPromise=null});
-  return preloadPromise;
+  })).finally(()=>{if(preloadPromise===batch)preloadPromise=null});
+  preloadPromise=batch;return batch;
 }
 
 function play(name,{volume=1,rate=1,delay=0,group}={}){
@@ -128,8 +189,17 @@ function dragonReady(){if(!play('dragonReady',{volume:.92}))riser(.72)}
 function dragonRoar(){if(!play('dragonRoar',{volume:1})){noise(.7,.12,0,180);sweep(120,64,.75,'sawtooth',.08)}}
 function dragonFire(){if(!play('dragonFire',{volume:.86})){noise(.55,.1,0,1200);sweep(900,260,.48,'sawtooth',.05)}}
 function haptic(pattern){if(!St.settings.haptics||nativeInactive||document.hidden)return;try{if(navigator.vibrate)navigator.vibrate(pattern==='heavy'?[45,45,70]:pattern==='success'?[30,25,45]:pattern)}catch(e){}}
-['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
+async function testSound(){
+  if(off())return 'sound-off';
+  // Bound pending resume/asset loads: a failed device should never freeze UI.
+  const ready=unlock(true);
+  const timeout=new Promise(resolve=>setTimeout(()=>resolve(false),2200));
+  if(!await Promise.race([ready,timeout]))return 'unavailable';
+  if(!buffers.has('dragonRoar'))await Promise.race([preload(),timeout]);
+  return play('dragonRoar',{volume:.65})?'started':'unavailable';
+}
+['pointerdown','touchstart','keydown','click'].forEach(ev=>addEventListener(ev,()=>unlock(),{passive:true,capture:true}));
 /* preload eagerly when possible; playback still requires a gesture on some browsers */
 preload();
-DF.audio={vaultMix(on){inVault=on;syncMusic()},init,resume,preload,applyVolume,unlock,startReels,stopReels,play,tone,sweep,noise,coinClink,coinShower,leverSnd,stopSnd,riser,winTune,winTier,jackpotTune,fsTune,levelTune,loseSnd,click,bonusTrigger,dragonReady,dragonRoar,dragonFire,haptic};
+DF.audio={vaultMix(on){inVault=on;syncMusic()},init,resume,preload,applyVolume,unlock,testSound,startReels,stopReels,play,tone,sweep,noise,coinClink,coinShower,leverSnd,stopSnd,riser,winTune,winTier,jackpotTune,fsTune,levelTune,loseSnd,click,bonusTrigger,dragonReady,dragonRoar,dragonFire,haptic};
 })();
