@@ -12,9 +12,9 @@
 const A='assets/symbols/';
 window.DF=window.DF||{};
 DF.CFG={
-  VERSION:'2.0.2',
+  VERSION:'2.0.3',
   MATH_PROFILE:'EVENT_DENSITY_97_V62',
-  RETENTION_PROFILE:'RETURN_LOOP_S05',
+  RETENTION_PROFILE:'FREE_REFILL_S09',
   ONBOARDING_PROFILE:'FIRST_5_MIN_S06',
   ANALYTICS_PROFILE:'FUNNEL_S07',
   ENGAGEMENT_PROFILE:'MOMENTUM_S08',
@@ -97,6 +97,7 @@ DF.CFG={
 
   /* Surgery 05 retention loop. Rewards are out-of-spin grants and do not change RTP. */
   RETENTION:{
+    refill:{coins:1500,intervalMs:3*60*60*1000},
     dailyRewards:[1200,1500,1800,2200,2800,3600,6000],
     dailyChest:{coins:2500,xp:50},
     missionPool:[
@@ -164,3 +165,4 @@ DF.CFG={
 };
 DF.CFG.KEYS=Object.keys(DF.CFG.SYM);
 })();
+

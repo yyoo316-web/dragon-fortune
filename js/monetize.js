@@ -41,15 +41,30 @@ const StoreManager={
   render(){
     const body=U.$('storeBody');if(!body)return;
     const iapOn=M.iapEnabled===true&&this.ready;
-    body.innerHTML=C.STORE.map(p=>{
+    const header=U.$('storeModalTitle'),sub=U.$('storeModalSubtitle');
+    if(header)header.textContent=iapOn?'Coin Shop':'Free Rewards';
+    if(sub)sub.textContent=iapOn?'Virtual credit packs':'Optional virtual credits';
+    body.innerHTML=(iapOn?C.STORE.map(p=>{
       const d=this.details.get(p.sku),price=d&&d.price?d.price.value+' '+d.price.currency:p.price;
       return `<div class="pack ${p.best?'best':''}">
         <div class="p-ico">${p.ico}</div><div class="p-info"><div class="p-name">${p.name}${p.best?'<span class="p-badge">BEST VALUE</span>':''}</div>
         <div class="p-amt">${U.fmt(p.coins)} coins</div></div>
         <button class="buy-btn" data-sku="${p.sku}" ${iapOn?'':'disabled'}>${iapOn?price:'SOON'}</button></div>`;
-    }).join('')
+    }).join(''):'')
+    +`<section class="free-reward-panel"><h3>Free Coin Gift</h3>
+      <p>1,500 virtual coins available once every 3 hours.</p>
+      <button class="retention-primary" id="refillClaimBtn">CLAIM FREE COINS</button>
+      <p id="refillStatus" role="status"></p>
+      <button class="retention-primary" id="rewardDailyBtn">DAILY BLESSING</button>
+      <button class="retention-primary" id="rewardQuestsBtn">DAILY QUESTS &amp; LEVEL REWARDS</button>
+      </section>`
     +(AdManager.providerReady()?`<button class="ad-btn" id="adBtn">▶ Watch an ad · +${U.fmtCoins(C.AD_REWARD)} free coins</button>`:'')
-    +`<div class="store-note">${iapOn?'Purchases are processed securely by Google Play.':'Earn free coins through Daily Blessings and Daily Quests. More reward options are coming soon.'}</div>`;
+    +`<div class="store-note">${iapOn?'Purchases are processed securely by Google Play.':'Virtual coins only. No purchases, cash value, or real-money prizes.'}</div>`;
+    const refill=U.$('refillClaimBtn'),daily=U.$('rewardDailyBtn'),quests=U.$('rewardQuestsBtn');
+    if(refill)refill.addEventListener('click',()=>DF.retention.claimRefill());
+    if(daily)daily.addEventListener('click',()=>{U.closeModal('storeModal');DF.retention.openDaily()});
+    if(quests)quests.addEventListener('click',()=>{U.closeModal('storeModal');DF.retention.openMissions()});
+    if(DF.retention)DF.retention.renderRefill();
     body.querySelectorAll('.buy-btn').forEach(b=>b.addEventListener('click',()=>this.purchase(b.dataset.sku)));
     const ad=U.$('adBtn');if(ad)ad.addEventListener('click',()=>AdManager.showRewarded());
   },
@@ -75,3 +90,4 @@ const StoreManager={
 };
 DF.ads=AdManager;DF.store=StoreManager;
 })();
+

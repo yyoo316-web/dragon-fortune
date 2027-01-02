@@ -1,12 +1,12 @@
 /* Dragon Fortune Deluxe — service worker
    Bump CACHE when any precached asset changes to force an update. */
-const CACHE = 'dfd-v2.0.2-rc2';
+const CACHE = 'dfd-v2.0.3-rc1';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/game.css?v=2.0.2-rc1',
+  './css/game.css?v=2.0.3-rc1',
   './css/v6-lift.css?v=2.0.2-rc1',
   './css/imperial.css?v=2.0.2-rc1',
   './css/temple.css?v=2.0.2-rc1',
@@ -18,8 +18,8 @@ const ASSETS = [
   './treasure/vault.jpg?v=2.0.2-rc1',
   './treasure/coin.png?v=2.0.2-rc1',
   './assets/fonts/TradeWinds-Regular.ttf?v=2.0.2-rc1',
-  './js/config.js?v=2.0.2-rc1',
-  './js/save.js?v=2.0.2-rc1',
+  './js/config.js?v=2.0.3-rc1',
+  './js/save.js?v=2.0.3-rc1',
   './js/analytics.js?v=2.0.2-rc1',
   './js/audio.js?v=2.0.2-rc2',
   './js/fx.js?v=2.0.2-rc1',
@@ -28,10 +28,10 @@ const ASSETS = [
   './js/engine.js?v=2.0.2-rc1',
   './js/dragon.js?v=2.0.2-rc1',
   './js/bonus.js?v=2.0.2-rc1',
-  './js/monetize.js?v=2.0.2-rc1',
+  './js/monetize.js?v=2.0.3-rc1',
   './js/onboarding.js?v=2.0.2-rc1',
-  './js/retention.js?v=2.0.2-rc1',
-  './js/main.js?v=2.0.2-rc2',
+  './js/retention.js?v=2.0.3-rc1',
+  './js/main.js?v=2.0.3-rc1',
   './assets/frame0.webp?v=2.0.2-rc1',
   './assets/wins/big-win.webp?v=2.0.2-rc1',
   './assets/wins/mega-win.webp?v=2.0.2-rc1',
@@ -133,3 +133,4 @@ self.addEventListener('fetch', event => {
     })
   );
 });
+

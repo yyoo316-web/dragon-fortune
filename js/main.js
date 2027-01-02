@@ -6,6 +6,7 @@ const $=U.$;
 let spinning=false, auto=false;
 let lastWinX=0;   /* 마지막 스핀의 배당 배수 — 오토 스핀 간격을 여기에 맞춘다 */
 const fs={active:false, remaining:0, total:0};
+DF.isSpinBusy=()=>spinning||fs.active||!!St.treasureRound;
 
 /* ─── Progressive jackpots: advance on paid spins, never while the app idles ─── */
 function growJackpots(){
@@ -193,6 +194,9 @@ async function spinOnce(isFree=false,opts={}){
 
 async function spin(){
   if(spinning||fs.active||St.treasureRound)return;
+  if(document.querySelector('.modal.show, #bwOverlay.show')){
+    auto=false;$('autoBtn').classList.remove('on');return;
+  }
   const storage=DF.saveStatus?DF.saveStatus():null;
   if(storage&&(storage.blocked||(storage.error==='write-failed'&&!DF.saveFlush()))){
     auto=false;$('autoBtn').classList.remove('on');
@@ -204,15 +208,17 @@ async function spin(){
   const tutorial=!!(DF.onboarding&&DF.onboarding.tutorialSpinPending&&DF.onboarding.tutorialSpinPending());
   if(tutorial&&!DF.onboarding.markTutorialStart?.())return;
   if(!tutorial&&St.coins<C.BETS[0]){
+    auto=false;$('autoBtn').classList.remove('on');
     if(DF.retention&&DF.retention.rescueLowBalance&&DF.retention.rescueLowBalance())return;
-    U.openModal('storeModal');U.toast('Out of credits — check the coin shop');return
+    U.openModal('storeModal');U.toast('Out of credits — see free reward options');return
   }
   if(!tutorial&&St.coins<U.bet()){
     while(St.betIdx>0&&St.coins<U.bet())St.betIdx--;
     DF.save();U.ui();U.toast('Bet lowered to '+U.fmtM(U.bet()));
   }
+  const manual=!auto&&!tutorial;let completed=false;
   spinning=true;$('spinBtn').disabled=true;
-  try{ await spinOnce(false,{tutorial}); }
+  try{ await spinOnce(false,{tutorial});completed=true; }
   finally{
     spinning=false;$('spinBtn').disabled=false;U.ui();
     if(!DF.saveFlush()){
@@ -220,7 +226,10 @@ async function spin(){
       U.setStatus('Progress could not be saved. Please restart or free storage.','');
       U.toast('Save failed — game paused');
     }else if(!tutorial&&St.coins<C.BETS[0]){
-      if(!(DF.retention&&DF.retention.rescueLowBalance&&DF.retention.rescueLowBalance()))U.toast('Low on credits — open the coin shop for options');
+      auto=false;$('autoBtn').classList.remove('on');
+      if(!(DF.retention&&DF.retention.rescueLowBalance&&DF.retention.rescueLowBalance()))U.toast('Low on credits — see free reward options');
+    }else if(manual&&completed&&DF.retention){
+      DF.retention.afterManualSpin();
     }
     if(auto&&!fs.active&&!tutorial){
       if(St.coins>=U.bet()){
@@ -267,7 +276,7 @@ addEventListener('visibilitychange',()=>{
 });
 
 /* topbar */
-$('storeBtn').addEventListener('click',()=>{if(DF.analytics)DF.analytics.track('store_open',{}, {network:false});U.openModal('storeModal')});
+$('storeBtn').addEventListener('click',()=>{DF.store.render();if(DF.analytics)DF.analytics.track('store_open',{}, {network:false});U.openModal('storeModal')});
 $('achBtn').addEventListener('click',()=>{DF.ach.renderPanel();U.openModal('achModal')});
 $('settingsBtn').addEventListener('click',()=>U.openModal('settingsModal'));
 
@@ -379,3 +388,4 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 }
 })();
+

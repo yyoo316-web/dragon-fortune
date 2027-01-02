@@ -1067,3 +1067,12 @@ body.reduce-motion body::after{animation:none}
   .bw-box.has-art .bw-amt{font-size:clamp(34px,12vw,52px)}
 }
 body.reduce-motion .bw-box.has-art .bw-art{animation:none}
+
+
+/* Free rewards hub: responsive, no disabled placeholder products. */
+.free-reward-panel{display:grid;gap:10px;padding:10px 2px;text-align:center}
+.free-reward-panel h3{margin:0;color:#ffe3a0;font-size:1.1rem}
+.free-reward-panel p{margin:0;color:#f3e6ca;line-height:1.4;font-size:.85rem}
+.free-reward-panel .retention-primary{white-space:normal;line-height:1.2;padding:9px 8px;letter-spacing:.04em}
+.free-reward-panel .retention-primary:disabled{color:#e1d6b6}
+#storeModal .store-note{color:#e1d6b6;font-size:.75rem}

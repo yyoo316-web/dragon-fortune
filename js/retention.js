@@ -6,11 +6,12 @@
 const C=DF.CFG, St=DF.state, U=DF.ui, A=DF.audio;
 const R=C.RETENTION||{};
 const $=U.$;
-let xpHandler=null, booted=false, lastKnownDate='';
+let xpHandler=null, booted=false, lastKnownDate='', manualDate='', manualSpins=0;
 
 function ensureState(){
   St.retention=St.retention||{};
-  St.retention.daily=Object.assign({lastClaimDate:null,streak:0,totalClaims:0},St.retention.daily||{});
+  St.retention.daily=Object.assign({lastClaimDate:null,streak:0,totalClaims:0,lastPromptDate:null},St.retention.daily||{});
+  St.retention.refill=Object.assign({lastClaimAt:null},St.retention.refill||{});
   St.retention.missions=Object.assign({date:null,items:[],chestClaimed:false},St.retention.missions||{});
   if(!Array.isArray(St.retention.missions.items))St.retention.missions.items=[];
   St.retention.levelRewards=Object.assign({claimed:{}},St.retention.levelRewards||{});
@@ -34,6 +35,53 @@ function dailyStatus(){
   else if(diff===1)nextDay=(Math.max(0,d.streak)%7)+1;
   else nextDay=1;
   return{today:t,claimed,diff,nextDay,streak:Math.max(0,d.streak||0)};
+}
+// No reel RNG, XP, jackpots or bonus values are involved in this optional gift.
+function refillStatus(now=Date.now()){
+  ensureState();
+  const cfg=R.refill||{}, amount=Number(cfg.coins)||0, interval=Number(cfg.intervalMs)||0;
+  const last=St.retention.refill.lastClaimAt;
+  const ready=amount>0&&interval>0&&(last===null||now>=last+interval);
+  return {ready,amount,nextAt:last===null?now:last+interval};
+}
+function renderRefill(){
+  const b=$('refillClaimBtn'),note=$('refillStatus');if(!b||!note)return;
+  const s=refillStatus(), busy=DF.isSpinBusy&&DF.isSpinBusy();
+  b.disabled=!s.ready||!!busy;
+  b.textContent=s.ready?'CLAIM '+U.fmtCoins(s.amount)+' FREE COINS':'FREE COINS CLAIMED';
+  note.textContent=s.ready?'Optional virtual credits. No payment or ad required.': 'Next gift available '+new Date(s.nextAt).toLocaleString()+'.';
+}
+function claimRefill(){
+  if((DF.isSpinBusy&&DF.isSpinBusy())||St.treasureRound)return false;
+  const s=refillStatus(), storage=DF.saveStatus&&DF.saveStatus();
+  if(!s.ready||(storage&&storage.blocked))return false;
+  // Flush pending progress first. Commit the balance and cooldown together.
+  if(!DF.saveFlush()){ U.toast('Your progress could not be saved. Please try again.');return false; }
+  const oldBalance=St.coins, oldTime=St.retention.refill.lastClaimAt;
+  const next=oldBalance+s.amount;
+  if(!Number.isFinite(next))return false;
+  St.coins=next;St.retention.refill.lastClaimAt=Date.now();
+  DF.save();
+  if(!DF.saveFlush()){
+    St.coins=oldBalance;St.retention.refill.lastClaimAt=oldTime;DF.save();
+    renderRefill();U.toast('Gift could not be saved. Please try again.');return false;
+  }
+  U.ui();renderRefill();syncHud();U.toast('+'+U.fmtCoins(s.amount)+' FREE COINS');
+  return true;
+}
+// A single, dismissible reminder after three completed manual paid spins.
+// Never interrupt auto play, a bonus, another dialog, or a hidden page.
+function afterManualSpin(){
+  const t=todayKey();
+  if(manualDate!==t){manualDate=t;manualSpins=0}
+  manualSpins++;
+  if(manualSpins<3||document.hidden||St.treasureRound||
+     document.querySelector('.modal.show, #bwOverlay.show, #bonusStage.show'))return false;
+  const d=St.retention.daily;
+  if(dailyStatus().claimed||d.lastPromptDate===t)return false;
+  // dailyStatus normalizes state, so reacquire the current object.
+  St.retention.daily.lastPromptDate=t;DF.save();DF.saveFlush();
+  openDaily();return true;
 }
 function missionTemplateForDay(key){
   const pool=(R.missionPool||[]).slice();if(!pool.length)return[];
@@ -166,7 +214,7 @@ function bestClaimable(){
 function momentumState(){
   ensureState();const ds=dailyStatus(),m=ensureMissions(),ms=milestoneState(),claimable=bestClaimable();
   if(claimable){
-    if(claimable.kind==='daily'){const r=(R.dailyRewards||[])[ds.nextDay-1]||0;return{kind:'daily',ready:true,pct:100,title:`Claim Day ${ds.nextDay} Blessing`,value:U.fmtCoins(r),hint:'Free coins are waiting — claim before your next spin.'}}
+    if(claimable.kind==='daily'){const r=(R.dailyRewards||[])[ds.nextDay-1]||0;return{kind:'daily',ready:true,pct:100,title:`Claim Day ${ds.nextDay} Blessing`,value:U.fmtCoins(r),hint:'Your daily virtual-credit gift is available.'}}
     if(claimable.kind==='quest'){const q=claimable.quest;return{kind:'quest',ready:true,pct:100,title:'Quest reward ready',value:U.fmtCoins(q.coins||0),hint:q.label}}
     if(claimable.kind==='chest'){const ch=R.dailyChest||{};return{kind:'chest',ready:true,pct:100,title:'Daily Quest Chest ready',value:U.fmtCoins(ch.coins||0),hint:'All three quest rewards claimed. Open the chest.'}}
     if(claimable.kind==='level'){const x=claimable.milestone;return{kind:'level',ready:true,pct:100,title:`Level ${x.level} reward ready`,value:U.fmtCoins(x.coins||0),hint:x.name}}
@@ -199,7 +247,10 @@ function openMomentumTarget(){
   if(x.kind==='dragon_progress'){U.toast('LAND GOLDEN DRAGONS TO CHARGE POWER');const d=$('dragonPower');if(d)d.scrollIntoView({block:'center',behavior:St.settings.reduceMotion?'auto':'smooth'});return}
 }
 function rescueLowBalance(){
-  const x=bestClaimable();if(!x)return false;
+  const x=bestClaimable();if(!x){
+    if(DF.store){DF.store.render();U.openModal('storeModal');return true}
+    return false;
+  }
   if(DF.analytics)DF.analytics.track('low_balance_rescue',{source:x.kind||'unknown',balance:St.coins||0},{network:false});
   U.toast('FREE REWARD READY · CLAIM IT FIRST');
   if(x.kind==='daily')openDaily();else openMissions();
@@ -221,7 +272,7 @@ function syncHud(){
     else if(ms.next){unlock.className='next-unlock';unlock.innerHTML=`<span>NEXT LEVEL REWARD</span><b>LV ${ms.next.level}</b><em>${ms.next.name} · ${U.fmtCoins(ms.next.coins)} COINS</em>`}
     else{unlock.className='next-unlock complete';unlock.innerHTML='<span>FORTUNE JOURNEY</span><b>MASTERED</b><em>All milestone rewards claimed</em>'}
   }
-  renderMomentum();
+  renderMomentum();renderRefill();
 }
 function openDaily(){renderDaily();if(DF.analytics)DF.analytics.track('daily_view',{}, {network:false});U.openModal('dailyModal')}
 function openMissions(){renderMissions();if(DF.analytics)DF.analytics.track('quests_view',{}, {network:false});U.openModal('missionsModal')}
@@ -234,8 +285,9 @@ function checkDateRollover(){const t=todayKey();if(t!==lastKnownDate){lastKnownD
 function boot(){
   ensureState();ensureMissions();lastKnownDate=todayKey();bind();syncHud();renderDaily();renderMissions();
 
-  setInterval(checkDateRollover,60000);
+  setInterval(()=>{checkDateRollover();renderRefill()},60000);
 }
 function setXpHandler(fn){xpHandler=typeof fn==='function'?fn:null}
-DF.retention={boot,event,syncHud,renderDaily,renderMissions,renderMomentum,momentumState,rescueLowBalance,claimDaily,claimMission,claimMissionChest,claimLevelReward,onLevelChange,setXpHandler,todayKey,dailyStatus,ensureMissions,openDaily,openMissions};
+DF.retention={boot,event,syncHud,refillStatus,renderRefill,claimRefill,afterManualSpin,renderDaily,renderMissions,renderMomentum,momentumState,rescueLowBalance,claimDaily,claimMission,claimMissionChest,claimLevelReward,onLevelChange,setXpHandler,todayKey,dailyStatus,ensureMissions,openDaily,openMissions};
 })();
+

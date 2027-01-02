@@ -13,7 +13,8 @@ function defaults(){
     dragon:{power:0, ready:false, activations:0},
     onboarding:{version:1,phase:'welcome',complete:false,welcomeClaimed:false,tutorialComplete:false,skipped:false},
     retention:{
-      daily:{lastClaimDate:null,streak:0,totalClaims:0},
+      daily:{lastClaimDate:null,streak:0,totalClaims:0,lastPromptDate:null},
+      refill:{lastClaimAt:null},
       missions:{date:null,items:[],chestClaimed:false},
       levelRewards:{claimed:{}}
     },
@@ -42,6 +43,9 @@ function merge(raw,existingV6=false){
   out.onboarding=Object.assign({},d.onboarding,record(s.onboarding));
   out.retention=Object.assign({},d.retention,record(s.retention));
   out.retention.daily=Object.assign({},d.retention.daily,record(record(s.retention).daily));
+  out.retention.refill=Object.assign({},d.retention.refill,record(record(s.retention).refill));
+  const refillTime=out.retention.refill.lastClaimAt;
+  out.retention.refill.lastClaimAt=typeof refillTime==='number'&&Number.isFinite(refillTime)&&refillTime>=0?refillTime:null;
   out.retention.missions=Object.assign({},d.retention.missions,record(record(s.retention).missions));
   out.retention.missions.items=Array.isArray(out.retention.missions.items)?out.retention.missions.items:[];
   out.retention.levelRewards=Object.assign({},d.retention.levelRewards,record(record(s.retention).levelRewards));
@@ -157,3 +161,4 @@ else if(!storageBlocked&&parseKey(KEY)&&!readFailed){
   if(!safeSet(BACKUP,JSON.stringify(S)))lastError='backup-write-failed';
 }
 })();
+

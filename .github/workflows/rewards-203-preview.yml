@@ -1,0 +1,36 @@
+name: Rewards 2.0.3 preview verification
+on:
+  push:
+    branches: [preview/rewards-2.0.3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref_name == 'preview/rewards-2.0.3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Focused logic and save tests
+        run: node validation/rewards-203-unit.cjs
+      - name: Install Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Isolated mobile-browser verification
+        run: |
+          python3 -m http.server 8767 --bind 127.0.0.1 > /tmp/rewards-test-server.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          for i in {1..20}; do curl --fail -s http://127.0.0.1:8767/index.html >/dev/null && break; sleep 1; done
+          node validation/rewards-203-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rewards-203-mobile-preview
+          path: dfd203-rewards-mobile.png
+          if-no-files-found: ignore
