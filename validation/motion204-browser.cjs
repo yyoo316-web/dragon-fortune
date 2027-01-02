@@ -20,13 +20,16 @@ const state=(bonus=false,reduced=false)=>({
     if(bonus)Math.random=()=>.01;
    },{data:state(bonus,reduced),bonus});
    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(url);await page.waitForFunction(()=>window.DF?.CFG.VERSION==='2.0.3'&&document.body.dataset.motionBuild==='motion1'&&DF.dragon&&DF.bonus);
+   await page.goto(url);await page.waitForFunction(()=>window.DF?.CFG.VERSION==='2.0.3'&&document.body.dataset.motionBuild==='motion2'&&DF.dragon&&DF.bonus);
    return {context,page,errors};
   }
   const hero=await pageFor({width:360,height:740});const p=hero.page;
-  const low=await p.evaluate(()=>({hue:document.querySelector('.temple-hero').style.getPropertyValue('--dragon-hue'),logo:getComputedStyle(document.querySelector('.brand h1')).animationName,coin:document.getElementById('mBalance').textContent}));
-  assert.equal(low.coin,'3,210');assert.equal(low.logo,'dfLogoSheen');assert.match(low.hue,/51\.2deg/);
-  await p.screenshot({path:'motion-header-idle.png'});
+  const low=await p.evaluate(()=>({hue:document.querySelector('.temple-hero').style.getPropertyValue('--dragon-hue'),logo:getComputedStyle(document.querySelector('.brand h1')).animationName,spark:getComputedStyle(document.querySelector('.brand h1'),'::after').animationName,fill:getComputedStyle(document.querySelector('.brand h1')).webkitTextFillColor,filter:getComputedStyle(document.querySelector('.brand h1')).filter,background:getComputedStyle(document.querySelector('.brand h1')).backgroundImage,coin:document.getElementById('mBalance').textContent}));
+  assert.equal(low.coin,'3,210');assert.equal(low.logo,'none');assert.equal(low.spark,'dfTitleSparkle');assert.equal(low.fill,'rgb(255, 230, 166)');assert.equal(low.filter,'none');assert.equal(low.background,'none');assert.match(low.hue,/51\.2deg/);
+  await p.screenshot({path:'logo-solid-idle.png'});
+  await p.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.brand h1'),'::after').opacity)>.75,undefined,{timeout:10000});
+  const sparkle=await p.locator('.brand h1').evaluate(e=>({fill:getComputedStyle(e).webkitTextFillColor,color:getComputedStyle(e).color,opacity:getComputedStyle(e).opacity,filter:getComputedStyle(e).filter}));assert.deepEqual(sparkle,{fill:'rgb(255, 230, 166)',color:'rgb(255, 230, 166)',opacity:'1',filter:'none'});
+  await p.screenshot({path:'logo-solid-sparkle.png'});
   await p.evaluate(()=>{DF.state.dragon.power=100;DF.state.dragon.ready=true;DF.dragon.sync()});
   assert.equal(await p.locator('.temple-hero').evaluate(e=>e.classList.contains('aw-ready')),true);
   assert.equal(await p.locator('.temple-hero').evaluate(e=>e.style.getPropertyValue('--dragon-hue')),'0.0deg');
@@ -36,7 +39,9 @@ const state=(bonus=false,reduced=false)=>({
   await p.locator('#bwOverlay.show').waitFor({state:'visible',timeout:15000});
   await p.locator('#bwOverlay').click();
   await p.waitForFunction(()=>document.querySelector('.temple-hero').classList.contains('aw-event'));
-  await p.screenshot({path:'motion-header-awake.png'});
+  assert.equal(await p.locator('.brand h1').evaluate(e=>getComputedStyle(e).webkitTextFillColor),'rgb(255, 230, 166)');
+  assert.equal(await p.locator('.brand h1').evaluate(e=>getComputedStyle(e).filter),'none');
+  await p.screenshot({path:'logo-awake-solid.png'});
   assert.equal(await p.evaluate(()=>DF.state.stats.spins),31);
   assert.deepEqual(hero.errors,[]);
   assert.ok(await p.locator('#storeBtn').isVisible());
@@ -66,11 +71,13 @@ const state=(bonus=false,reduced=false)=>({
   const quiet=await pageFor({bonus:true,reduced:true,width:412,height:915});
   const q=quiet.page;await q.locator('#dtSpin:not([disabled])').waitFor({state:'visible'});
   assert.equal(await q.locator('.brand h1').evaluate(e=>getComputedStyle(e).animationName),'none');
+  assert.equal(await q.locator('.brand h1').evaluate(e=>getComputedStyle(e,'::after').animationName),'none');
+  assert.equal(await q.locator('.brand h1').evaluate(e=>getComputedStyle(e).webkitTextFillColor),'rgb(255, 230, 166)');
   await q.locator('#dtSpin').click();
   await q.waitForFunction(()=>!DF.state.treasureRound&&DF.state.coins===13247.5,undefined,{timeout:20000});
   assert.equal(await q.locator('#dtGrid>.dt-roll').count(),0);
   await q.waitForFunction(()=>!DF.isSpinBusy(),undefined,{timeout:20000});
   assert.deepEqual(quiet.errors,[]);
-  console.log('PASS: Samsung-sized mobile header power color, title glow, real large-win wake-up, 11 moving actual symbol-strip cells, 4 fixed locked coins, all strips removed on landing, identical exact ordinary/reduced-motion bonus settlement.');
+  console.log('PASS: Samsung-sized mobile solid gold text, isolated sparkle, dragon power color, real large-win wake-up, 11 moving actual symbol-strip cells, 4 fixed locked coins, all strips removed on landing, identical exact ordinary/reduced-motion bonus settlement.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

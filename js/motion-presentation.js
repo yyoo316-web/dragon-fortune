@@ -39,7 +39,7 @@
  onExit(document.getElementById('bonusStage'),e=>!e.hidden);
  onExit(document.getElementById('fsIntro'),shown);
  onExit(document.getElementById('dragonAwaken'),shown);
- document.body.dataset.motionBuild='motion1';
+ document.body.dataset.motionBuild='motion2';
  const footer=document.getElementById('footVer');
- if(footer)footer.textContent=footer.textContent.replace(' · FREE-PLAY',' · MOTION 1 · FREE-PLAY');
+ if(footer)footer.textContent=footer.textContent.replace(' · FREE-PLAY',' · MOTION 2 · FREE-PLAY');
 })();

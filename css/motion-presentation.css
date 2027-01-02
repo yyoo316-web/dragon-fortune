@@ -24,23 +24,31 @@
 }
 .temple-hero.aw-event .dragon-eye-glow{opacity:.98;animation:none}
 @keyframes dfEyeBreath{from{opacity:.62}to{opacity:1}}
-.temple-hero .brand h1{
- color:#ffe2a1;
- filter:drop-shadow(0 2px 3px #251006) drop-shadow(0 0 4px #d48a3975);
- transition:filter .35s ease;
+/* Keep the lettering opaque and bright at all times. Android WebViews
+   can render transparent text/background clipping incorrectly when a
+   composited filter is active; the sparkle is a separate decorative star. */
+.temple-hero .brand h1,.temple-hero.aw-event .brand h1{
+ position:relative;color:#ffe6a6!important;-webkit-text-fill-color:#ffe6a6!important;
+ background:none!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;
+ opacity:1!important;filter:none!important;animation:none!important;transition:none!important;
+ text-shadow:0 1px 1px #2c1809,0 2px 2px #100b06;
 }
-@supports ((background-clip:text) or (-webkit-background-clip:text)){
- .temple-hero .brand h1{
-  color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;
-  background:linear-gradient(110deg,#e9be73 12%,#ffe7ab 39%,#fff9da 48%,#ffecae 57%,#e9be73 84%);
-  background-clip:text;-webkit-background-clip:text;background-size:240% 100%;
-  animation:dfLogoSheen 7s ease-in-out infinite;
- }
+.temple-hero .brand h1::after{
+ content:"";position:absolute;left:7%;top:4%;width:.59em;height:.59em;
+ pointer-events:none;background:#fff8db;opacity:0;z-index:1;
+ clip-path:polygon(50% 0%,59% 40%,100% 50%,59% 60%,50% 100%,41% 60%,0% 50%,41% 40%);
+ -webkit-clip-path:polygon(50% 0%,59% 40%,100% 50%,59% 60%,50% 100%,41% 60%,0% 50%,41% 40%);
+ transform:translate(-50%,-50%) scale(.55);
+ animation:dfTitleSparkle 6.5s ease-in-out infinite;
 }
-.temple-hero.aw-event .brand h1{
- filter:drop-shadow(0 2px 3px #3d1905) drop-shadow(0 0 8px #ffcd72);
+@keyframes dfTitleSparkle{
+ 0%,68%{left:7%;opacity:0;transform:translate(-50%,-50%) scale(.55)}
+ 72%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ 86%{left:94%;opacity:.95;transform:translate(-50%,-50%) scale(.8)}
+ 91%,100%{left:94%;opacity:0;transform:translate(-50%,-50%) scale(.4)}
 }
-@keyframes dfLogoSheen{0%,55%{background-position:100% 50%}85%,100%{background-position:0 50%}}
+body.reduce-motion .temple-hero .brand h1::after{animation:none!important;opacity:0!important}
+@media(prefers-reduced-motion:reduce){.temple-hero .brand h1::after{animation:none!important;opacity:0!important}}
 
 /* Every unlocked square already receives dt-roll immediately after the
    predetermined outcome has been saved. Replace its old gold streak
