@@ -147,8 +147,11 @@ function spinReel(r,finalCol,delay,dur){
     const base=St.settings.turbo?6:10, step=St.settings.turbo?1:2;
     const fillerCount=lean?Math.round(base*0.6)+r*Math.max(1,step-1):base+r*step;
     const fillers=Array.from({length:fillerCount},randKey);
-    const seq=[...visible[r],...fillers,...finalCol];
-    strip.style.transition='none';strip.style.transform='translateY(0)';
+    // Presentation only: start at the previous three symbols at the bottom
+    // and move down to the predetermined final three symbols at the top.
+    const seq=[...finalCol,...fillers,...visible[r]];
+    const startY=-(seq.length-C.ROWS)*h;
+    strip.style.transition='none';strip.style.transform=`translateY(${startY}px)`;
     strip.innerHTML=seq.map(cellHTML).join('');
     /* void offsetHeight forced a synchronous layout for every reel on every spin.
        Starting inside rAF lets the browser commit the reset and the animation on
@@ -156,7 +159,7 @@ function spinReel(r,finalCol,delay,dur){
     const begin=()=>{
       strip.classList.add('blur');
       strip.style.transition=`transform ${dur}ms cubic-bezier(.30,.02,.20,1)`;
-      strip.style.transform=`translateY(${-(seq.length-C.ROWS)*h}px)`;
+      strip.style.transform='translateY(0)';
       let done=false;
       const end=()=>{
         if(done)return;done=true;
@@ -306,3 +309,4 @@ addEventListener('resize',redrawLines);
 
 DF.engine={randKey,makeGrid,generateOutcome,buildSpinPlan,animate,evaluate,highlight,drawLines,clearBoardFx,setLastLines,timing,cellHTML,applyTransform,getCell};
 })();
+

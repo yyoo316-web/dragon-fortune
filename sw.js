@@ -1,6 +1,6 @@
 /* Dragon Fortune Deluxe — service worker
    Bump CACHE when any precached asset changes to force an update. */
-const CACHE = 'dfd-v2.0.3-motion2';
+const CACHE = 'dfd-v2.0.3-motion3';
 
 const ASSETS = [
   './',
@@ -14,7 +14,7 @@ const ASSETS = [
   './css/sound-motion.css?v=2.0.2-rc1',
   './css/ios-parity.css?v=2.0.2-rc1',
   './awakening.css?v=2.0.2-rc1',
-  './css/motion-presentation.css?v=motion2',
+  './css/motion-presentation.css?v=motion3',
   './treasure/bonus.css?v=2.0.2-rc1',
   './treasure/vault.jpg?v=2.0.2-rc1',
   './treasure/coin.png?v=2.0.2-rc1',
@@ -26,14 +26,14 @@ const ASSETS = [
   './js/fx.js?v=2.0.2-rc1',
   './js/ui.js?v=2.0.2-rc1',
   './js/achievements.js?v=2.0.2-rc1',
-  './js/engine.js?v=2.0.2-rc1',
+  './js/engine.js?v=motion3',
   './js/dragon.js?v=2.0.2-rc1',
   './js/bonus.js?v=2.0.2-rc1',
   './js/monetize.js?v=2.0.3-rc1',
   './js/onboarding.js?v=2.0.2-rc1',
   './js/retention.js?v=2.0.3-rc1',
   './js/main.js?v=2.0.3-rc1',
-  './js/motion-presentation.js?v=motion2',
+  './js/motion-presentation.js?v=motion3',
   './assets/frame0.webp?v=2.0.2-rc1',
   './assets/wins/big-win.webp?v=2.0.2-rc1',
   './assets/wins/mega-win.webp?v=2.0.2-rc1',

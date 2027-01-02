@@ -1,0 +1,49 @@
+name: Dragon power and reel direction visual verification
+on:
+  push:
+    branches: [preview/motion-direction-2.0.3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref_name == 'preview/motion-direction-2.0.3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout unchanged production baseline
+        uses: actions/checkout@v4
+        with:
+          ref: cf2548044c142bc991c051c5428c1f3fcb76f2b8
+          path: .baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prove math and saves unchanged
+        run: |
+          node validation/motion204-invariants.cjs
+          node validation/rewards-203-unit.cjs
+      - name: Install Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Visual effects and fixed bonus settlement on mobile viewport
+        run: |
+          python3 -m http.server 8767 --bind 127.0.0.1 > /tmp/motion-test-server.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          for i in {1..20}; do curl --fail -s http://127.0.0.1:8767/index.html >/dev/null && break; sleep 1; done
+          node validation/motion204-browser.cjs
+          node validation/rewards-203-browser.cjs
+      - name: Cached 2.0.3 upgrade, offline and rollback
+        run: node validation/motion204-upgrade.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: motion-direction-mobile-screens
+          path: |
+            motion-*.png
+            logo-*.png
+            dfd203-rewards-mobile.png
+          if-no-files-found: ignore

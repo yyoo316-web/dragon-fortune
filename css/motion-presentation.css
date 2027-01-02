@@ -1,5 +1,5 @@
 /* Presentation only. Game engine, outcome RNG, save and reward logic untouched. */
-.temple-hero{--dragon-hue:64deg;--dragon-tint-opacity:.24;--dragon-eye-opacity:.30;--dragon-eye-color:#69f6af}
+.temple-hero{--dragon-hue:86deg;--dragon-tint-opacity:.78;--dragon-eye-opacity:.35;--dragon-eye-color:#69f6af}
 .temple-hero .brand{z-index:2}
 .temple-hero .topbar{z-index:3}
 .temple-hero::after,.temple-hero.aw-ready::after{
@@ -18,12 +18,26 @@
  opacity:var(--dragon-eye-opacity);mix-blend-mode:screen;
  transition:opacity .55s ease,background .6s ease;
 }
-.temple-hero.aw-ready .dragon-eye-glow{animation:dfEyeBreath 2s ease-in-out infinite alternate}
+.temple-hero.aw-ready .dragon-eye-glow{opacity:.94;animation:none}
 .temple-hero.aw-event::after,.temple-hero.aw-event.aw-ready::after{
- filter:hue-rotate(0deg) saturate(1.35) brightness(1.55);opacity:.87;
+ filter:hue-rotate(var(--dragon-hue)) saturate(1.35) brightness(1.34);opacity:var(--dragon-tint-opacity);
 }
 .temple-hero.aw-event .dragon-eye-glow{opacity:.98;animation:none}
-@keyframes dfEyeBreath{from{opacity:.62}to{opacity:1}}
+/* Charge-complete flash is one brief pulse, limited to the dragon area.
+   Gold remains at 100%, and the normal hue immediately follows reset. */
+.temple-hero.aw-power-flash::after{
+ animation:dfPowerGoldFlash .70s ease-out 1;
+}
+.temple-hero.aw-power-flash .dragon-eye-glow{
+ animation:dfPowerEyeFlash .70s ease-out 1;
+}
+@keyframes dfPowerGoldFlash{
+ 0%,100%{filter:hue-rotate(0deg) saturate(1.35) brightness(1.13);opacity:.90}
+ 28%{filter:hue-rotate(0deg) saturate(1.35) brightness(1.85);opacity:1}
+}
+@keyframes dfPowerEyeFlash{0%,100%{opacity:.94}28%{opacity:1}}
+body.reduce-motion .temple-hero.aw-power-flash::after,body.reduce-motion .temple-hero.aw-power-flash .dragon-eye-glow{animation:none!important}
+@media(prefers-reduced-motion:reduce){.temple-hero.aw-power-flash::after,.temple-hero.aw-power-flash .dragon-eye-glow{animation:none!important}}
 /* Keep the lettering opaque and bright at all times. Android WebViews
    can render transparent text/background clipping incorrectly when a
    composited filter is active; the sparkle is a separate decorative star. */
