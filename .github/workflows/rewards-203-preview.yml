@@ -12,6 +12,11 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout unchanged production baseline for upgrade/rollback
+        uses: actions/checkout@v4
+        with:
+          ref: a91409c59f8afe3c4bc1685a6f65046ac3251edf
+          path: .baseline
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -28,6 +33,8 @@ jobs:
           trap 'kill "$PID" || true' EXIT
           for i in {1..20}; do curl --fail -s http://127.0.0.1:8767/index.html >/dev/null && break; sleep 1; done
           node validation/rewards-203-browser.cjs
+      - name: Existing cache, upgrade, rollback and re-upgrade
+        run: node validation/rewards-203-upgrade.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

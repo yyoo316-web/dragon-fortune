@@ -220,7 +220,7 @@ async function spin(){
   spinning=true;$('spinBtn').disabled=true;
   try{ await spinOnce(false,{tutorial});completed=true; }
   finally{
-    spinning=false;$('spinBtn').disabled=false;U.ui();
+    spinning=false;$('spinBtn').disabled=false;U.ui();if(DF.retention)DF.retention.renderRefill();
     if(!DF.saveFlush()){
       auto=false;$('autoBtn').classList.remove('on');
       U.setStatus('Progress could not be saved. Please restart or free storage.','');
