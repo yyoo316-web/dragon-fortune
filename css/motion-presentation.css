@@ -1,0 +1,77 @@
+/* Presentation only. Game engine, outcome RNG, save and reward logic untouched. */
+.temple-hero{--dragon-hue:64deg;--dragon-tint-opacity:.24;--dragon-eye-opacity:.30;--dragon-eye-color:#69f6af}
+.temple-hero .brand{z-index:2}
+.temple-hero .topbar{z-index:3}
+.temple-hero::after,.temple-hero.aw-ready::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ background:url('../assets/bg/imperial-temple.webp?v=2.0.2-rc1') 50% 48%/cover no-repeat;
+ mask-image:linear-gradient(90deg,black 22%,#000d 37%,transparent 61%);
+ -webkit-mask-image:linear-gradient(90deg,black 22%,#000d 37%,transparent 61%);
+ filter:hue-rotate(var(--dragon-hue)) saturate(1.35) brightness(1.13);
+ opacity:var(--dragon-tint-opacity);mix-blend-mode:normal;animation:none;
+ transition:filter .70s ease,opacity .55s ease;
+}
+.temple-hero .dragon-eye-glow{
+ position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:radial-gradient(circle at var(--iris-x,22%) var(--iris-y,30%),#fffde0 0 1px,var(--dragon-eye-color) 2px,transparent 8px),
+ radial-gradient(circle at var(--iris-x,22%) var(--iris-y,30%),var(--dragon-eye-color),transparent 38px);
+ opacity:var(--dragon-eye-opacity);mix-blend-mode:screen;
+ transition:opacity .55s ease,background .6s ease;
+}
+.temple-hero.aw-ready .dragon-eye-glow{animation:dfEyeBreath 2s ease-in-out infinite alternate}
+.temple-hero.aw-event::after,.temple-hero.aw-event.aw-ready::after{
+ filter:hue-rotate(0deg) saturate(1.35) brightness(1.55);opacity:.87;
+}
+.temple-hero.aw-event .dragon-eye-glow{opacity:.98;animation:none}
+@keyframes dfEyeBreath{from{opacity:.62}to{opacity:1}}
+.temple-hero .brand h1{
+ color:#ffe2a1;
+ filter:drop-shadow(0 2px 3px #251006) drop-shadow(0 0 4px #d48a3975);
+ transition:filter .35s ease;
+}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+ .temple-hero .brand h1{
+  color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;
+  background:linear-gradient(110deg,#e9be73 12%,#ffe7ab 39%,#fff9da 48%,#ffecae 57%,#e9be73 84%);
+  background-clip:text;-webkit-background-clip:text;background-size:240% 100%;
+  animation:dfLogoSheen 7s ease-in-out infinite;
+ }
+}
+.temple-hero.aw-event .brand h1{
+ filter:drop-shadow(0 2px 3px #3d1905) drop-shadow(0 0 8px #ffcd72);
+}
+@keyframes dfLogoSheen{0%,55%{background-position:100% 50%}85%,100%{background-position:0 50%}}
+
+/* Every unlocked square already receives dt-roll immediately after the
+   predetermined outcome has been saved. Replace its old gold streak
+   with a continuous strip of existing game symbols. No coins or amounts
+   appear until the original result is revealed. */
+#dtGrid>.dt-roll:empty{
+ border-color:#d4bb77;background:radial-gradient(ellipse,#275347,#071f1b 78%);
+}
+#dtGrid>.dt-roll:empty:after{
+ content:"";position:absolute;inset:0 auto auto 0;
+ width:100%;height:500%;aspect-ratio:auto;border:0;border-radius:0;
+ background-image:url('../assets/symbols/dragon.webp?v=2.0.2-rc1'),
+  url('../assets/symbols/lion.webp?v=2.0.2-rc1'),
+  url('../assets/symbols/koi.webp?v=2.0.2-rc1'),
+  url('../assets/symbols/lotus.webp?v=2.0.2-rc1'),
+  url('../assets/symbols/dragon.webp?v=2.0.2-rc1');
+ background-repeat:no-repeat;background-size:76% 18%;
+ background-position:50% 1%,50% 26%,50% 51%,50% 76%,50% 99%;
+ transform:translate3d(0,-80%,0);will-change:transform;opacity:.94;
+ animation:dfSymbolTravel .34s linear infinite;
+}
+#dtGrid>.dt-roll:empty:nth-child(3n):after{animation-duration:.30s;animation-delay:-.06s}
+#dtGrid>.dt-roll:empty:nth-child(3n+1):after{animation-duration:.39s;animation-delay:-.11s}
+#dtGrid>.dt-roll:empty:before{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,#071f1bdd,transparent 23%,transparent 77%,#061912db);
+}
+@keyframes dfSymbolTravel{from{transform:translate3d(0,-80%,0)}to{transform:translate3d(0,0,0)}}
+body.reduce-motion .temple-hero::after,body.reduce-motion .temple-hero .dragon-eye-glow,body.reduce-motion .temple-hero .brand h1{animation:none!important;transition:none!important}
+body.reduce-motion #dtGrid>.dt-roll:empty:after{animation:none!important;background-image:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){
+ .temple-hero::after,.temple-hero .dragon-eye-glow,.temple-hero .brand h1{animation:none!important;transition:none!important}
+ #dtGrid>.dt-roll:empty:after{animation:none!important;background-image:none!important;transform:none!important}
+}
